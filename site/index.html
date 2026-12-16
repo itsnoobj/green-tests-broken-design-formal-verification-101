@@ -584,35 +584,47 @@ function proveByCases(withdraw) {
 }
 
 // ---------- Level 5: design model (refund flow with retries) ----------
-// State: phase, refunded, inflight (requests the provider has not answered), sent, acknowledged.
-function step(state, fixed) {
-  const next = [];
-  const add = (name, change) =>
-    next.push([name, { ...state, ...change }]);
-  const { phase, refunded, inflight, sent, acknowledged } = state;
+const PAID = 100;
 
-  if (phase === "idle") {
-    add("click Refund",
-        { phase: "refunding", inflight: 1, sent: 1 });
-    add("cancel order", { phase: "cancelled" });
-  }
-  if (phase === "refunding" && !acknowledged && sent < 2)
-    add("timeout, retry",
-        { inflight: inflight + 1, sent: sent + 1 });
-  if (inflight > 0) {
-    // idempotency key: the provider ignores a repeat
-    const credit = fixed && refunded > 0 ? 0 : 100;
-    add("provider lands a request", {
-      inflight: inflight - 1,
-      refunded: refunded + credit,
-      acknowledged: true,
-    });
-  }
-  return next;
+function clickRefund(order) {
+  return { ...order, phase: "refunding", inflight: 1, sent: 1 };
 }
-function invariant(state) {
-  const paid = 100;
-  return state.refunded <= paid;
+function cancelOrder(order) {
+  return { ...order, phase: "cancelled" };
+}
+function retryOnTimeout(order) {
+  // The client timed out, so it sends the request again
+  return { ...order, inflight: order.inflight + 1, sent: order.sent + 1 };
+}
+function providerLands(order, idempotencyKey) {
+  // With an idempotency key the provider ignores a repeat once it has credited
+  const alreadyCredited = idempotencyKey && order.refunded > 0;
+  const credit = alreadyCredited ? 0 : PAID;
+  return {
+    ...order,
+    inflight: order.inflight - 1,
+    refunded: order.refunded + credit,
+    acknowledged: true,
+  };
+}
+function nextSteps(order, idempotencyKey, maxSends = 2) {
+  // Every step the system can take from this state: [name, new state]
+  const steps = [];
+  if (order.phase === "idle") {
+    steps.push(["click Refund", clickRefund(order)]);
+    steps.push(["cancel order", cancelOrder(order)]);
+  }
+  const canRetry = order.phase === "refunding"
+    && !order.acknowledged && order.sent < maxSends;
+  if (canRetry)
+    steps.push(["timeout, retry", retryOnTimeout(order)]);
+  if (order.inflight > 0)
+    steps.push(["provider lands a request", providerLands(order, idempotencyKey)]);
+  return steps;
+}
+function noOverRefund(order) {
+  // The rule: money refunded never exceeds money paid
+  return order.refunded <= PAID;
 }
 
 function explore(fixed) {                          // breadth-first over every order of steps
@@ -622,14 +634,14 @@ function explore(fixed) {                          // breadth-first over every o
   const edges = [], queue = [start];
   while (queue.length) {
     const s = queue.shift(), from = seen.get(key(s));
-    for (const [via, t] of step(s, fixed)) {
+    for (const [via, t] of nextSteps(s, fixed)) {
       let to = seen.get(key(t));
       if (!to) { to = { s: t, id: seen.size, parent: from, via }; seen.set(key(t), to); queue.push(t); }
       edges.push({ from: from.id, to: to.id, via });
     }
   }
   const nodes = [...seen.values()];
-  const bad = nodes.filter(n => !invariant(n.s));
+  const bad = nodes.filter(n => !noOverRefund(n.s));
   let trace = null;
   if (bad.length) { trace = []; for (let n = bad[0]; n.parent; n = n.parent) trace.unshift(n); }
   return { nodes, edges, bad, trace };
@@ -639,7 +651,7 @@ function explore(fixed) {                          // breadth-first over every o
 <script>
 // ---------- Page wiring (not part of the lesson) ----------
 const N = 16, $ = (id) => document.getElementById(id);
-const fn = (f) => f.toString();
+const fn = (f) => typeof f === "string" ? f : f.toString();
 
 // Shared stepping helper: one timer per slot, so a new run replaces the old one
 const TICK_SECONDS = 0.04;
@@ -687,27 +699,32 @@ function showCode(id, code, fileName, decorate = (html) => html) {
   panel.insertAdjacentHTML("afterbegin", `<div class="code-tab">${fileName}</div>`);
   $(id).innerHTML = decorate(highlight(code));
 }
-function showWithdrawCode(isFixed) {
-  const code = fn(isFixed ? withdrawFixed : withdrawBuggy);
-  showCode("src-withdraw", code, "withdraw.js",
-    (html) => markDifferingOperator(html, isFixed));
-}
-showWithdrawCode(false);
-// Lesson code panels start folded: one line, like a collapsed region in VS Code. Click to expand.
-// mainFn names the fold line; functions are all the code shown when expanded.
-function showFolded(id, functions, fileName, mainFn = functions[functions.length - 1]) {
+// Code panels start folded: one line, like a collapsed region in VS Code. Click to expand.
+// pieces = functions (or text) shown when expanded; mainFn names the fold line.
+// innerDecorate marks up the code before it is wrapped in the fold.
+function showFolded(id, pieces, fileName, mainFn = pieces[pieces.length - 1], innerDecorate = (html) => html) {
   const source = fn(mainFn);
   const signature = highlight(source.slice(0, source.indexOf(")") + 1))
     .replace(/<\/?span class="line">/g, "");
-  showCode(id, functions.map(fn).join("\n\n"), fileName, (html) =>
-    `<details class="fold"><summary><span class="fold-closed">${signature} <span class="fold-dots">{ … }</span> <span class="fold-hint">(click to expand)</span></span><span class="fold-open"><span class="fold-hint">${fileName} (click to collapse)</span></span></summary>${html}</details>`);
+  const wasOpen = $(id).querySelector("details")?.open;
+  showCode(id, pieces.map(fn).join("\n\n"), fileName, (html) =>
+    `<details class="fold"><summary><span class="fold-closed">${signature} <span class="fold-dots">{ … }</span> <span class="fold-hint">(click to expand)</span></span><span class="fold-open"><span class="fold-hint">${fileName} (click to collapse)</span></span></summary>${innerDecorate(html)}</details>`);
+  if (wasOpen) $(id).querySelector("details").open = true;
 }
+function showWithdrawCode(isFixed) {
+  showFolded("src-withdraw", [isFixed ? withdrawFixed : withdrawBuggy], "wallet-withdraw.js",
+    undefined, (html) => markDifferingOperator(html, isFixed));
+}
+showWithdrawCode(false);
 showFolded("src-rule", [isAllowed, expectedBalance, tryWithdraw, didWithdrawCorrectly, breaksRule], "rule.js");
 showFolded("src1", [runExamples], "level1-examples.js");
 showFolded("src2", [runRandom], "level2-random.js");
 showFolded("src3", [runBounded], "level3-bounded.js");
 showFolded("src4", [proveByCases], "level4-proof.js");
-showFolded("src5", [step, invariant], "level5-design.js", step);
+showFolded("src5", [
+  `// JS version of app/refunds/refund_service.py (same steps, camelCase names).\n// An order is { phase, refunded, inflight, sent, acknowledged }.\nconst PAID = ${PAID};`,
+  clickRefund, cancelOrder, retryOnTimeout, providerLands, nextSteps, noOverRefund,
+], "level5-design.js", nextSteps);
 
 const grids = {};
 function makeGrid(id) {
@@ -891,7 +908,7 @@ async function run5() {
     : `refunded=${n.s.refunded}<br/>in flight=${n.s.inflight}`;
   const onTrace = new Set((trace || []).map(n => n.id)), traceEdges = [];
   let src = "flowchart TD\n";
-  nodes.forEach(n => { src += `  s${n.id}["${label(n)}${invariant(n.s) ? "" : "<br/>RULE BROKEN"}"]\n`; });
+  nodes.forEach(n => { src += `  s${n.id}["${label(n)}${noOverRefund(n.s) ? "" : "<br/>RULE BROKEN"}"]\n`; });
   edges.forEach((e, i) => {
     src += `  s${e.from} -->|"${e.via}"| s${e.to}\n`;
     if (trace && onTrace.has(e.to) && trace.some(n => n.id === e.to && n.parent.id === e.from && n.via === e.via)) traceEdges.push(i);
@@ -938,7 +955,7 @@ let walkIndex = 0;
 function walkStates(fixed) {
   const states = [{ via: "start", s: refundStart }];
   for (const label of walkedSteps) {
-    const [, next] = step(states.at(-1).s, fixed).find(([via]) => via === label);
+    const [, next] = nextSteps(states.at(-1).s, fixed).find(([via]) => via === label);
     states.push({ via: label, s: next });
   }
   return states;
@@ -956,7 +973,7 @@ function renderWalk(showToken = false) {
     return `<div class="rounded-lg border ${changed ? "border-primary" : "border-base-300"} bg-base-100 p-3">
       <div class="text-xs opacity-70">${field}</div><div class="font-mono text-xl">${current.s[field]}</div></div>`;
   }).join("");
-  $("vocabRule").innerHTML = invariant(current.s)
+  $("vocabRule").innerHTML = noOverRefund(current.s)
     ? `<div class="alert alert-success"><div><b>Rule holds:</b> refunded (${current.s.refunded}) &lt;= paid (100)</div></div>`
     : `<div class="alert alert-error"><div><b>Rule broken:</b> refunded (${current.s.refunded}) &gt; paid (100). This state ends the trace.</div></div>`;
   $("vocabNext").disabled = walkIndex === states.length - 1;
@@ -1059,7 +1076,7 @@ function renderMachine(model, currentKey, { token = null, visibleDepth = Infinit
   model.nodes.forEach((node) => {
     const { x, y, depth } = where.get(node.id);
     if (depth > visibleDepth) return;
-    const broken = !invariant(node.s), current = stateKey(node.s) === currentKey;
+    const broken = !noOverRefund(node.s), current = stateKey(node.s) === currentKey;
     const flashing = broken && depth === visibleDepth;
     const stroke = current ? "#58a6ff" : broken ? "#f85149" : "#3d444d";
     svg += `<g${flashing ? ' class="violation-flash"' : ""}><rect x="${x}" y="${y}" width="${boxWidth}" height="${boxHeight}" rx="10" fill="${broken ? "#2d1517" : "#0d1117"}" stroke="${stroke}" stroke-width="${current ? 4 : 2}"/>
@@ -1088,7 +1105,7 @@ function drawPairGrid() {
     grid.append(pairAxis(`S${i}`, `order 1 in S${i}: ${describeState(rowNode.s)}`));
     nodes.forEach((columnNode, j) => {
       const cell = document.createElement("div");
-      const broken = !invariant(rowNode.s) || !invariant(columnNode.s);
+      const broken = !noOverRefund(rowNode.s) || !noOverRefund(columnNode.s);
       cell.className = "ss-cell" + (broken ? " ss-bad" : "") + (pairVisited.has(`${i},${j}`) ? " ss-visited" : "")
         + (pairPosition[0] === i && pairPosition[1] === j ? " ss-head" : "");
       cell.title = `order 1 in S${i}: ${describeState(rowNode.s)}\norder 2 in S${j}: ${describeState(columnNode.s)}`;
@@ -1122,7 +1139,7 @@ function drawBigGrid() {
   canvas.width = canvas.height = side * cell;
   canvas.style.maxWidth = "100%"; canvas.style.height = "auto";
   context.fillStyle = "#0d1117"; context.fillRect(0, 0, canvas.width, canvas.height);
-  const bad = nodes.map((node) => !invariant(node.s));
+  const bad = nodes.map((node) => !noOverRefund(node.s));
   for (let row = 0; row < side; row++) for (let column = 0; column < side; column++) {
     const broken = bad[Math.floor(row / size)] || bad[row % size] || bad[Math.floor(column / size)] || bad[column % size];
     context.fillStyle = broken ? "#7d2a2e" : "#2b3340";
