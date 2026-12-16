@@ -58,6 +58,15 @@
   .line { display: block; position: relative; padding-left: 3.4em; min-height: 1.7em; }
   .line::before { counter-increment: line; content: counter(line); position: absolute; left: 0; width: 2.4em;
                   text-align: right; color: #6e7681; user-select: none; }
+  /* Folded region inside a code panel (rule.js) */
+  details.fold > summary { list-style: none; cursor: pointer; padding: 0 .6em 0 1.6em; position: relative; min-height: 1.7em; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "\25B8"; position: absolute; left: .5em; color: #c5c5c5; }
+  details.fold[open] > summary::before { content: "\25BE"; }
+  details.fold > summary:hover { background: #2a2d2e; }
+  details.fold:not([open]) .fold-open, details.fold[open] .fold-closed { display: none; }
+  .fold-dots { background: #3a3d41; border-radius: 3px; padding: 0 .35em; color: #d4d4d4; }
+  .fold-hint { color: #6e7681; font-style: italic; font-size: 13px; }
   .tok-k { color: #569cd6; }  /* keyword */
   .tok-f { color: #dcdcaa; }  /* function call or name */
   .tok-s { color: #ce9178; }  /* string */
@@ -160,13 +169,18 @@
   <!-- HOW TO READ THE GRID -->
   <section class="card card-border bg-base-200" id="gridIntro">
     <div class="card-body space-y-4">
-      <h2 class="card-title text-2xl">How to read the grid</h2>
-      <ul class="space-y-1">
-        <li>A wallet function takes 2 inputs: <code>balance</code> and <code>amount</code>.</li>
-        <li>Every possible call is one square. Row = balance (down), column = amount (right), both 0 to 15.</li>
-        <li>One square = one call = one test. Each level below decides which squares get checked.</li>
-        <li>The dashed diagonal is <code>amount == balance</code>. That is where the bug lives.</li>
-      </ul>
+      <h2 class="card-title text-2xl">The grid: every possible call</h2>
+      <details class="rounded-lg border border-base-300 bg-base-100 p-4">
+        <summary class="cursor-pointer font-semibold">How to read the grid</summary>
+        <ul class="mt-3 space-y-1">
+          <li>A wallet function takes 2 inputs: <code>balance</code> and <code>amount</code>.</li>
+          <li>Every possible call is one square.</li>
+          <li>Row = balance (down), column = amount (right), both 0 to 15.</li>
+          <li>One square = one call = one test.</li>
+          <li>Each level below decides which squares get checked.</li>
+          <li>The dashed diagonal is <code>amount == balance</code>. That is where the bug lives.</li>
+        </ul>
+      </details>
       <div class="flex flex-wrap items-center gap-4">
         <label class="label cursor-pointer gap-2"><input id="introFix" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
         <button id="playIntro" class="btn btn-sm">Play</button>
@@ -499,17 +513,25 @@ function withdrawFixed(balance, amount) {
   throw new Error("InsufficientFunds");
 }
 
-// The rule. Returns null if it holds, or a message describing the failure.
+// The rule, in small pieces. breaksRule returns null if the rule holds,
+// or a message describing the failure.
+const isAllowed = (balance, amount) => amount <= balance;
+const expectedBalance = (balance, amount) => balance - amount;
+
+function tryWithdraw(withdraw, balance, amount) {
+  try { return { threw: false, result: withdraw(balance, amount) }; }
+  catch { return { threw: true }; }
+}
+const didWithdrawCorrectly = (call, balance, amount) =>
+  !call.threw && call.result === expectedBalance(balance, amount);
+
 function breaksRule(withdraw, balance, amount) {
-  let result, threw = false;
-  try { result = withdraw(balance, amount); }
-  catch { threw = true; }
-  const call = `withdraw(${balance}, ${amount})`;
-  if (amount <= balance && (threw || result !== balance - amount))
-    return `${call} threw, expected ${balance - amount}`;
-  if (amount > balance && !threw)
-    return `${call} returned ${result}, expected a throw`;
-  return null;
+  const call = tryWithdraw(withdraw, balance, amount);
+  const name = `withdraw(${balance}, ${amount})`;
+  if (isAllowed(balance, amount))
+    return didWithdrawCorrectly(call, balance, amount)
+      ? null : `${name} threw, expected ${expectedBalance(balance, amount)}`;
+  return call.threw ? null : `${name} returned ${call.result}, expected a throw`;
 }
 
 // ---------- Level 1: example tests ----------
@@ -670,7 +692,12 @@ function showWithdrawCode(isFixed) {
     (html) => markDifferingOperator(html, isFixed));
 }
 showWithdrawCode(false);
-showCode("src-rule", fn(breaksRule), "rule.js");
+// rule.js starts folded: one line, like a collapsed region in VS Code. Click to expand.
+const FOLD_SIGNATURE = '<span class="tok-k">function</span> <span class="tok-f">breaksRule</span>(withdraw, balance, amount) <span class="fold-dots">{ … }</span>';
+showCode("src-rule",
+  [isAllowed, expectedBalance, tryWithdraw, didWithdrawCorrectly, breaksRule].map(fn).join("\n\n"),
+  "rule.js",
+  (html) => `<details class="fold"><summary><span class="fold-closed">${FOLD_SIGNATURE} <span class="fold-hint">(click to expand)</span></span><span class="fold-open"><span class="fold-hint">rule helpers (click to collapse)</span></span></summary>${html}</details>`);
 showCode("src1", fn(runExamples), "level1_examples.js");
 showCode("src2", fn(runRandom), "level2_random.js");
 showCode("src3", fn(runBounded), "level3_bounded.js");
