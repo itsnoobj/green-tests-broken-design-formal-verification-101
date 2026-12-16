@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+out/
+_apalache-out/
+.DS_Store
+*.pyc
+.venv/

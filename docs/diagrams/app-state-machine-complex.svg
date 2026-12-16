@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Menlo, monospace" font-size="20">
+<defs>
+<linearGradient id="title" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#86e0a8"/><stop offset="1" stop-color="#7cc4f5"/></linearGradient>
+<marker id="head" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f7a8d"/></marker>
+<marker id="headb" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="13" refY="6.5" orient="auto"><path d="M0,0 L13,6.5 L0,13 z" fill="#5f9bd6"/></marker>
+<style>
+.band{fill:#0d1018}
+.stage{fill:#8792a6;font-size:20px;font-weight:bold}
+.node{fill:#171b24;stroke:#6b7585;stroke-width:1.8}
+.g{fill:#c3cbd9;font-size:20px}
+.arr{stroke:#5b6577;stroke-width:1.5;fill:none;marker-end:url(#head)}
+.arrb{stroke:#4f86bd;stroke-width:2.6;fill:none;marker-end:url(#headb)}
+.t{fill:#e8e6df}
+</style></defs>
+<rect width="1600" height="900" fill="#0a0c14"/>
+<text x="40" y="56" font-size="42" font-weight="bold" fill="url(#title)">From One Refund To A Whole Application</text>
+<rect class="band" x="64" y="92" width="164" height="698" rx="14"/>
+<text class="stage" x="146.0" y="120" text-anchor="middle">Discover</text>
+<rect class="band" x="230" y="92" width="200" height="698" rx="14"/>
+<text class="stage" x="330.0" y="120" text-anchor="middle">Cart &amp; Account</text>
+<rect class="band" x="432" y="92" width="188" height="698" rx="14"/>
+<text class="stage" x="526.0" y="120" text-anchor="middle">Checkout</text>
+<rect class="band" x="622" y="92" width="188" height="698" rx="14"/>
+<text class="stage" x="716.0" y="120" text-anchor="middle">Payment &amp; Risk</text>
+<rect class="band" x="812" y="92" width="200" height="698" rx="14"/>
+<text class="stage" x="912.0" y="120" text-anchor="middle">Fulfilment</text>
+<rect class="band" x="1014" y="92" width="188" height="698" rx="14"/>
+<text class="stage" x="1108.0" y="120" text-anchor="middle">Delivery</text>
+<rect class="band" x="1204" y="92" width="188" height="698" rx="14"/>
+<text class="stage" x="1298.0" y="120" text-anchor="middle">After-sale</text>
+<rect class="band" x="1394" y="92" width="182" height="698" rx="14"/>
+<text class="stage" x="1485.0" y="120" text-anchor="middle">Support</text>
+<path class="arr" d="M146.0,478.0 L146.0,536.0"/>
+<path class="arr" d="M146.0,444.0 L146.0,386.0"/>
+<path class="arr" d="M146.0,352.0 L146.0,294.0"/>
+<path class="arr" d="M160.0,294.0 L160.0,352.0"/>
+<path class="arr" d="M146.0,260.0 L146.0,202.0"/>
+<path class="arr" d="M160.0,202.0 L160.0,260.0"/>
+<path class="arr" d="M146.0,570.0 L146.0,628.0"/>
+<path class="arr" d="M160.0,628.0 L160.0,570.0"/>
+<path class="arr" d="M146.0,662.0 L146.0,720.0"/>
+<path class="arr" d="M204.0,461.0 L254.0,461.0"/>
+<path class="arr" d="M204.0,553.0 C229.0,553.0 229.0,470.0 254.0,470.0"/>
+<path class="arr" d="M204.0,277.0 C229.0,277.0 229.0,369.0 254.0,369.0"/>
+<path class="arr" d="M204.0,185.0 C229.0,185.0 229.0,378.0 254.0,378.0"/>
+<path class="arr" d="M204.0,737.0 C229.0,737.0 229.0,360.0 254.0,360.0"/>
+<path class="arr" d="M204.0,470.0 C229.0,470.0 229.0,645.0 254.0,645.0"/>
+<path class="arr" d="M330.0,444.0 L330.0,386.0"/>
+<path class="arr" d="M344.0,386.0 L344.0,444.0"/>
+<path class="arr" d="M330.0,352.0 L330.0,294.0"/>
+<path class="arr" d="M344.0,294.0 L344.0,352.0"/>
+<path class="arr" d="M330.0,260.0 L330.0,202.0"/>
+<path class="arr" d="M254.0,185.0 C208.0,185.0 208.0,382.0 254.0,382.0"/>
+<path class="arr" d="M330.0,536.0 L330.0,478.0"/>
+<path class="arr" d="M330.0,570.0 L330.0,628.0"/>
+<path class="arr" d="M344.0,628.0 L344.0,570.0"/>
+<path class="arr" d="M330.0,662.0 L330.0,720.0"/>
+<path class="arr" d="M254.0,737.0 C208.0,737.0 208.0,553.0 254.0,553.0"/>
+<path class="arr" d="M406.0,369.0 C431.0,369.0 431.0,185.0 456.0,185.0"/>
+<path class="arr" d="M406.0,277.0 C431.0,277.0 431.0,194.0 456.0,194.0"/>
+<path class="arr" d="M406.0,645.0 C431.0,645.0 431.0,461.0 456.0,461.0"/>
+<path class="arr" d="M456.0,645.0 C431.0,645.0 431.0,378.0 406.0,378.0"/>
+<path class="arr" d="M526.0,202.0 L526.0,260.0"/>
+<path class="arr" d="M526.0,294.0 L526.0,352.0"/>
+<path class="arr" d="M540.0,352.0 L540.0,294.0"/>
+<path class="arr" d="M526.0,386.0 L526.0,444.0"/>
+<path class="arr" d="M540.0,444.0 L540.0,386.0"/>
+<path class="arr" d="M596.0,277.0 C642.0,277.0 642.0,461.0 596.0,461.0"/>
+<path class="arr" d="M526.0,478.0 L526.0,536.0"/>
+<path class="arr" d="M526.0,570.0 L526.0,628.0"/>
+<path class="arr" d="M540.0,628.0 L540.0,570.0"/>
+<path class="arr" d="M526.0,662.0 L526.0,720.0"/>
+<path class="arr" d="M596.0,737.0 C642.0,737.0 642.0,553.0 596.0,553.0"/>
+<path class="arr" d="M596.0,562.0 C621.0,562.0 621.0,461.0 646.0,461.0"/>
+<path class="arr" d="M596.0,544.0 C621.0,544.0 621.0,369.0 646.0,369.0"/>
+<path class="arr" d="M596.0,566.0 C621.0,566.0 621.0,737.0 646.0,737.0"/>
+<path class="arr" d="M596.0,645.0 L646.0,645.0"/>
+<path class="arr" d="M716.0,386.0 L716.0,444.0"/>
+<path class="arr" d="M716.0,478.0 L716.0,536.0"/>
+<path class="arr" d="M716.0,352.0 L716.0,294.0"/>
+<path class="arr" d="M716.0,260.0 L716.0,202.0"/>
+<path class="arr" d="M730.0,202.0 L730.0,260.0"/>
+<path class="arr" d="M716.0,720.0 L716.0,662.0"/>
+<path class="arr" d="M646.0,746.0 C621.0,746.0 621.0,654.0 596.0,654.0"/>
+<path class="arr" d="M646.0,654.0 C621.0,654.0 621.0,746.0 596.0,746.0"/>
+<path class="arr" d="M786.0,553.0 C811.0,553.0 811.0,277.0 836.0,277.0"/>
+<path class="arr" d="M786.0,277.0 C811.0,277.0 811.0,286.0 836.0,286.0"/>
+<path class="arr" d="M596.0,540.0 L612.0,540.0 Q621.0,540.0 621.0,549.0 L621.0,590.0 Q621.0,599.0 630.0,599.0 L802.0,599.0 Q811.0,599.0 811.0,608.0 L811.0,728.0 Q811.0,737.0 820.0,737.0 L836.0,737.0"/>
+<path class="arr" d="M596.0,636.0 L602.5,636.0 Q609.0,636.0 609.0,645.0 L609.0,682.0 Q609.0,691.0 618.0,691.0 L790.0,691.0 Q799.0,691.0 799.0,700.0 L799.0,737.0 Q799.0,746.0 808.0,746.0 L836.0,746.0"/>
+<path class="arr" d="M786.0,185.0 C811.0,185.0 811.0,728.0 836.0,728.0"/>
+<path class="arr" d="M786.0,645.0 C811.0,645.0 811.0,750.0 836.0,750.0"/>
+<path class="arr" d="M786.0,562.0 C811.0,562.0 811.0,724.0 836.0,724.0"/>
+<path class="arr" d="M836.0,369.0 C790.0,369.0 790.0,737.0 836.0,737.0"/>
+<path class="arr" d="M912.0,260.0 L912.0,202.0"/>
+<path class="arr" d="M926.0,202.0 L926.0,260.0"/>
+<path class="arr" d="M912.0,294.0 L912.0,352.0"/>
+<path class="arr" d="M912.0,386.0 L912.0,444.0"/>
+<path class="arr" d="M912.0,478.0 L912.0,536.0"/>
+<path class="arr" d="M912.0,570.0 L912.0,628.0"/>
+<path class="arr" d="M988.0,369.0 C1034.0,369.0 1034.0,645.0 988.0,645.0"/>
+<path class="arr" d="M988.0,553.0 C1013.0,553.0 1013.0,645.0 1038.0,645.0"/>
+<path class="arr" d="M988.0,654.0 L1038.0,654.0"/>
+<path class="arr" d="M1108.0,662.0 L1108.0,720.0"/>
+<path class="arr" d="M1108.0,628.0 L1108.0,570.0"/>
+<path class="arr" d="M1122.0,570.0 L1122.0,628.0"/>
+<path class="arr" d="M1108.0,536.0 L1108.0,478.0"/>
+<path class="arr" d="M1178.0,645.0 C1224.0,645.0 1224.0,461.0 1178.0,461.0"/>
+<path class="arr" d="M1108.0,444.0 L1108.0,386.0"/>
+<path class="arr" d="M1038.0,461.0 C992.0,461.0 992.0,277.0 1038.0,277.0"/>
+<path class="arr" d="M1108.0,260.0 L1108.0,202.0"/>
+<path class="arr" d="M1122.0,202.0 L1122.0,260.0"/>
+<path class="arr" d="M1178.0,185.0 C1224.0,185.0 1224.0,369.0 1178.0,369.0"/>
+<path class="arr" d="M1038.0,185.0 C992.0,185.0 992.0,470.0 1038.0,470.0"/>
+<path class="arr" d="M1178.0,378.0 C1203.0,378.0 1203.0,185.0 1228.0,185.0"/>
+<path class="arr" d="M1178.0,360.0 C1203.0,360.0 1203.0,277.0 1228.0,277.0"/>
+<path class="arr" d="M1178.0,382.0 C1203.0,382.0 1203.0,369.0 1228.0,369.0"/>
+<path class="arr" d="M1178.0,356.0 C1203.0,356.0 1203.0,737.0 1228.0,737.0"/>
+<path class="arr" d="M1178.0,737.0 C1203.0,737.0 1203.0,746.0 1228.0,746.0"/>
+<path class="arr" d="M1298.0,202.0 L1298.0,260.0"/>
+<path class="arr" d="M1298.0,386.0 L1298.0,444.0"/>
+<path class="arr" d="M1298.0,478.0 L1298.0,536.0"/>
+<path class="arr" d="M1298.0,570.0 L1298.0,628.0"/>
+<path class="arr" d="M1228.0,645.0 C1182.0,645.0 1182.0,461.0 1228.0,461.0"/>
+<path class="arr" d="M1228.0,654.0 L1212.0,654.0 Q1203.0,654.0 1203.0,645.0 L1203.0,599.0 Q1203.0,590.0 1194.0,590.0 L1022.0,590.0 Q1013.0,590.0 1013.0,581.0 L1013.0,387.0 Q1013.0,378.0 1004.0,378.0 L988.0,378.0"/>
+<path class="arr" d="M1368.0,369.0 C1393.0,369.0 1393.0,185.0 1418.0,185.0"/>
+<path class="arr" d="M1368.0,553.0 C1393.0,553.0 1393.0,461.0 1418.0,461.0"/>
+<path class="arr" d="M1368.0,185.0 C1393.0,185.0 1393.0,470.0 1418.0,470.0"/>
+<path class="arr" d="M1368.0,277.0 C1393.0,277.0 1393.0,452.0 1418.0,452.0"/>
+<path class="arr" d="M1368.0,737.0 C1393.0,737.0 1393.0,277.0 1418.0,277.0"/>
+<path class="arr" d="M1178.0,369.0 L1184.5,369.0 Q1191.0,369.0 1191.0,378.0 L1191.0,406.0 Q1191.0,415.0 1200.0,415.0 L1384.0,415.0 Q1393.0,415.0 1393.0,424.0 L1393.0,465.0 Q1393.0,474.0 1402.0,474.0 L1418.0,474.0"/>
+<path class="arr" d="M1485.0,202.0 L1485.0,260.0"/>
+<path class="arr" d="M1499.0,260.0 L1499.0,202.0"/>
+<path class="arr" d="M1485.0,294.0 L1485.0,352.0"/>
+<path class="arr" d="M1418.0,369.0 C1372.0,369.0 1372.0,553.0 1418.0,553.0"/>
+<path class="arr" d="M1485.0,478.0 L1485.0,536.0"/>
+<path class="arr" d="M988.0,737.0 L994.5,737.0 Q1001.0,737.0 1001.0,728.0 L1001.0,691.0 Q1001.0,682.0 1010.0,682.0 L1372.0,682.0 Q1381.0,682.0 1381.0,673.0 L1381.0,571.0 Q1381.0,562.0 1390.0,562.0 L1418.0,562.0"/>
+<path class="arr" d="M1418.0,448.0 C1393.0,448.0 1393.0,378.0 1368.0,378.0"/>
+<path class="arr" d="M1485.0,620.0 L1485.0,570.0"/>
+<path class="arrb" d="M786.0,544.0 L814.0,544.0 Q823.0,544.0 823.0,553.0 L823.0,599.0 Q823.0,608.0 832.0,608.0 L1396.0,608.0 Q1405.0,608.0 1405.0,617.0 L1405.0,636.0 Q1405.0,645.0 1411.5,645.0 L1418.0,645.0"/>
+<path class="arrb" d="M988.0,746.0 L1016.0,746.0 Q1025.0,746.0 1025.0,737.0 L1025.0,709.0 Q1025.0,700.0 1034.0,700.0 L1365.0,700.0 Q1374.0,700.0 1374.0,691.0 L1374.0,663.0 Q1374.0,654.0 1383.0,654.0 L1418.0,654.0"/>
+<path class="arrb" d="M1178.0,277.0 L1206.0,277.0 Q1215.0,277.0 1215.0,286.0 L1215.0,314.0 Q1215.0,323.0 1224.0,323.0 L1403.0,323.0 Q1412.0,323.0 1412.0,332.0 L1412.0,627.0 Q1412.0,636.0 1415.0,636.0 L1418.0,636.0"/>
+<path class="arrb" d="M1178.0,746.0 L1181.0,746.0 Q1184.0,746.0 1184.0,737.0 L1184.0,682.0 Q1184.0,673.0 1193.0,673.0 L1378.0,673.0 Q1387.0,673.0 1387.0,665.5 L1387.0,665.5 Q1387.0,658.0 1396.0,658.0 L1418.0,658.0"/>
+<path class="arrb" d="M1368.0,562.0 C1393.0,562.0 1393.0,632.0 1418.0,632.0"/>
+<path class="arrb" d="M1368.0,746.0 C1393.0,746.0 1393.0,645.0 1418.0,645.0"/>
+<rect class="node" x="88.0" y="168.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="192.0" text-anchor="middle">Wishlist</text>
+<rect class="node" x="88.0" y="260.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="284.0" text-anchor="middle">Product</text>
+<rect class="node" x="88.0" y="352.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="376.0" text-anchor="middle">Search</text>
+<rect class="node" x="88.0" y="444.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="468.0" text-anchor="middle">Visitor</text>
+<rect class="node" x="88.0" y="536.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="560.0" text-anchor="middle">Browsing</text>
+<rect class="node" x="88.0" y="628.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="652.0" text-anchor="middle">SoldOut</text>
+<rect class="node" x="88.0" y="720.0" width="116" height="34" rx="8"/>
+<text class="g" x="146.0" y="744.0" text-anchor="middle">Restock</text>
+<rect class="node" x="254.0" y="168.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="192.0" text-anchor="middle">CodeExpired</text>
+<rect class="node" x="254.0" y="260.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="284.0" text-anchor="middle">Coupon</text>
+<rect class="node" x="254.0" y="352.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="376.0" text-anchor="middle">CartFilled</text>
+<rect class="node" x="254.0" y="444.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="468.0" text-anchor="middle">CartEmpty</text>
+<rect class="node" x="254.0" y="536.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="560.0" text-anchor="middle">LoggedOut</text>
+<rect class="node" x="254.0" y="628.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="652.0" text-anchor="middle">LoggedIn</text>
+<rect class="node" x="254.0" y="720.0" width="152" height="34" rx="8"/>
+<text class="g" x="330.0" y="744.0" text-anchor="middle">Locked</text>
+<rect class="node" x="456.0" y="168.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="192.0" text-anchor="middle">Checkout</text>
+<rect class="node" x="456.0" y="260.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="284.0" text-anchor="middle">Address</text>
+<rect class="node" x="456.0" y="352.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="376.0" text-anchor="middle">AddrChange</text>
+<rect class="node" x="456.0" y="444.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="468.0" text-anchor="middle">Shipping</text>
+<rect class="node" x="456.0" y="536.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="560.0" text-anchor="middle">PayPending</text>
+<rect class="node" x="456.0" y="628.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="652.0" text-anchor="middle">PayFailed</text>
+<rect class="node" x="456.0" y="720.0" width="140" height="34" rx="8"/>
+<text class="g" x="526.0" y="744.0" text-anchor="middle">PayRetry</text>
+<rect class="node" x="646.0" y="168.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="192.0" text-anchor="middle">FraudHold</text>
+<rect class="node" x="646.0" y="260.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="284.0" text-anchor="middle">FraudCheck</text>
+<rect class="node" x="646.0" y="352.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="376.0" text-anchor="middle">3DSecure</text>
+<rect class="node" x="646.0" y="444.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="468.0" text-anchor="middle">Authorised</text>
+<rect class="node" x="646.0" y="536.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="560.0" text-anchor="middle">Paid</text>
+<rect class="node" x="646.0" y="628.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="652.0" text-anchor="middle">Rejected</text>
+<rect class="node" x="646.0" y="720.0" width="140" height="34" rx="8"/>
+<text class="g" x="716.0" y="744.0" text-anchor="middle">PayTimeout</text>
+<rect class="node" x="836.0" y="168.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="192.0" text-anchor="middle">BackOrder</text>
+<rect class="node" x="836.0" y="260.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="284.0" text-anchor="middle">Reserved</text>
+<rect class="node" x="836.0" y="352.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="376.0" text-anchor="middle">Packed</text>
+<rect class="node" x="836.0" y="444.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="468.0" text-anchor="middle">SplitShip</text>
+<rect class="node" x="836.0" y="536.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="560.0" text-anchor="middle">PartShipped</text>
+<rect class="node" x="836.0" y="628.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="652.0" text-anchor="middle">Shipped</text>
+<rect class="node" x="836.0" y="720.0" width="152" height="34" rx="8"/>
+<text class="g" x="912.0" y="744.0" text-anchor="middle">Cancelled</text>
+<rect class="node" x="1038.0" y="168.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="192.0" text-anchor="middle">Redeliver</text>
+<rect class="node" x="1038.0" y="260.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="284.0" text-anchor="middle">NotHome</text>
+<rect class="node" x="1038.0" y="352.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="376.0" text-anchor="middle">Delivered</text>
+<rect class="node" x="1038.0" y="444.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="468.0" text-anchor="middle">OnTheVan</text>
+<rect class="node" x="1038.0" y="536.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="560.0" text-anchor="middle">Customs</text>
+<rect class="node" x="1038.0" y="628.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="652.0" text-anchor="middle">InTransit</text>
+<rect class="node" x="1038.0" y="720.0" width="140" height="34" rx="8"/>
+<text class="g" x="1108.0" y="744.0" text-anchor="middle">LostParcel</text>
+<rect class="node" x="1228.0" y="168.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="192.0" text-anchor="middle">Reviewed</text>
+<rect class="node" x="1228.0" y="260.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="284.0" text-anchor="middle">Loyalty</text>
+<rect class="node" x="1228.0" y="352.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="376.0" text-anchor="middle">ReturnAsk</text>
+<rect class="node" x="1228.0" y="444.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="468.0" text-anchor="middle">ReturnSent</text>
+<rect class="node" x="1228.0" y="536.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="560.0" text-anchor="middle">ReturnRecv</text>
+<rect class="node" x="1228.0" y="628.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="652.0" text-anchor="middle">Exchange</text>
+<rect class="node" x="1228.0" y="720.0" width="140" height="34" rx="8"/>
+<text class="g" x="1298.0" y="744.0" text-anchor="middle">Chargeback</text>
+<rect class="node" x="1418.0" y="168.0" width="134" height="34" rx="8"/>
+<text class="g" x="1485.0" y="192.0" text-anchor="middle">Support</text>
+<rect class="node" x="1418.0" y="260.0" width="134" height="34" rx="8"/>
+<text class="g" x="1485.0" y="284.0" text-anchor="middle">Disputed</text>
+<rect class="node" x="1418.0" y="352.0" width="134" height="34" rx="8"/>
+<text class="g" x="1485.0" y="376.0" text-anchor="middle">Escalated</text>
+<rect class="node" x="1418.0" y="444.0" width="134" height="34" rx="8"/>
+<text class="g" x="1485.0" y="468.0" text-anchor="middle">Complete</text>
+<rect class="node" x="1418.0" y="536.0" width="134" height="34" rx="8"/>
+<text class="g" x="1485.0" y="560.0" text-anchor="middle">Closed</text>
+<rect x="1416.0" y="618.0" width="138" height="54" rx="12" fill="none" stroke="#7cc4fa" stroke-opacity="0.3" stroke-width="12"/>
+<rect x="1418.0" y="620.0" width="134" height="50" rx="10" fill="#16304a" stroke="#7cc4f5" stroke-width="4"/>
+<text x="1485.0" y="654.0" text-anchor="middle" font-size="26" font-weight="bold" fill="#e6f2ff">Refund</text>
+<text x="1485.0" y="697.0" text-anchor="middle" fill="#7cc4fa">modelled in</text>
+<text x="1485.0" y="720.0" text-anchor="middle" fill="#7cc4fa">this repo</text>
+<path class="arr" d="M55,461 L88.0,461"/>
+<circle cx="44" cy="461" r="11" fill="#c3cbd9"/>
+<rect class="node" x="40" y="808" width="40" height="24" rx="6"/>
+<text x="94" y="827" fill="#9aa5b8">not modelled</text>
+<rect x="330" y="808" width="40" height="24" rx="6" fill="#16304a" stroke="#7cc4f5" stroke-width="4"/>
+<text x="384" y="827" fill="#9aa5b8">modelled in this repo</text>
+<text class="t" x="40" y="872" font-size="26">Every box is a state. Every arrow is a step.</text>
+</svg>

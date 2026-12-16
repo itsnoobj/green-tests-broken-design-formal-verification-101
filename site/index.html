@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 levels of checking code</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/daisyui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/themes.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(.grid, .flex) > * { min-width: 0; }
+  :where(p, h1, h2, h3, li, td, th, .badge) { overflow-wrap: anywhere; }
+  :where(img, svg) { max-width: 100%; height: auto; }
+  .vl-diagram { display: flex; justify-content: center; overflow-x: auto; }
+  .vl-grid { display: grid; grid-template-columns: repeat(16, 18px); gap: 2px; width: max-content; }
+  .vl-cell { position: relative; width: 18px; height: 18px; border-radius: 3px; display: grid; place-items: center;
+             background: color-mix(in oklab, var(--color-base-content) 12%, transparent); }
+  .vl-cell.ok   { background: var(--color-success); }
+  .vl-cell.fail { background: var(--color-error); }
+  .vl-cell.fail::after { content: "✕"; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; }
+  .vl-cell.first { z-index: 1; box-shadow: 0 0 0 2px var(--color-base-200), 0 0 0 4px var(--color-error); }
+  .vl-cell.diag { outline: 1px dashed color-mix(in oklab, var(--color-base-content) 60%, transparent); outline-offset: 0; }
+  .vl-cell.pick { box-shadow: 0 0 0 2px var(--color-primary); }
+  .vl-clickable .vl-cell { cursor: pointer; }
+  .vl-axis { font-size: 11px; opacity: .65; }
+
+  /* Palette: neutral dark, blue accent. Green = pass, red = fail. Amber only on the "pass, but bug remains" callout. */
+  :root[data-theme="dark"] {
+    --color-base-100: #0d1117; --color-base-200: #161b22; --color-base-300: #21262d;
+    --color-base-content: #e6edf3;
+    --color-primary: #58a6ff; --color-primary-content: #0d1117;
+    --color-success: #3fb950; --color-success-content: #0d1117;
+    --color-error: #f85149; --color-error-content: #0d1117;
+    --color-warning: #d29922; --color-warning-content: #0d1117;
+  }
+  h1, h2, .card-title { color: #f0f6fc; }
+  .opacity-80, .opacity-75 { color: #9da7b3; opacity: 1; }
+  .vl-axis { color: #9da7b3; opacity: 1; }
+
+  /* Callouts: neutral card, colored left edge */
+  .alert { background: var(--color-base-300) !important; color: var(--color-base-content) !important;
+           border: 1px solid #30363d; border-left: 4px solid #8b949e; }
+  .alert-error   { border-left-color: var(--color-error); }
+  .alert-success { border-left-color: var(--color-success); }
+  .alert-warning { border-left-color: var(--color-warning); }
+  .alert-error b:first-child   { color: var(--color-error); }
+  .alert-success b:first-child { color: var(--color-success); }
+  .alert-warning b:first-child { color: var(--color-warning); }
+
+  /* Code panels: VS Code Dark+ look, line numbers, wrapped lines (nothing clipped) */
+  .mockup-code { background: #1e1e1e; color: #d4d4d4; border: 1px solid #30363d; overflow: hidden;
+                 font-size: 16px; line-height: 1.7; padding: 0; counter-reset: line; }
+  .mockup-code::before { display: none; }
+  .code-tab { background: #252526; color: #cccccc; font: 13px ui-monospace, monospace; padding: .45rem 1rem; border-bottom: 1px solid #30363d; }
+  .mockup-code pre { padding: .75rem 1rem .9rem 0; margin: 0; }
+  .mockup-code pre code { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+  .line { display: block; position: relative; padding-left: 3.4em; min-height: 1.7em; }
+  .line::before { counter-increment: line; content: counter(line); position: absolute; left: 0; width: 2.4em;
+                  text-align: right; color: #6e7681; user-select: none; }
+  .tok-k { color: #569cd6; }  /* keyword */
+  .tok-f { color: #dcdcaa; }  /* function call or name */
+  .tok-s { color: #ce9178; }  /* string */
+  .tok-n { color: #b5cea8; }  /* number */
+  .tok-c { color: #6a9955; font-style: italic; }  /* comment */
+  .tok-diff { font-weight: 700; padding: 0 .15em; border-radius: 3px;
+              border-bottom: 3px solid var(--diff-color);
+              background: color-mix(in oklab, var(--diff-color) 30%, transparent); }
+  .tok-diff.is-buggy { --diff-color: var(--color-error); }
+  .tok-diff.is-fixed { --diff-color: var(--color-success); }
+  @keyframes violation-flash { from { fill: #f85149; } to { fill: #2d1517; } }
+  .violation-flash rect { animation: violation-flash .4s ease-in-out 2; }
+
+  /* Grid explainer and state-space grids */
+  #introGrid { display: grid; grid-template-columns: 24px repeat(16, 22px); gap: 2px; width: max-content; }
+  #introGrid .vl-cell { width: 22px; height: 22px; }
+  #introGrid .vl-axis { font-size: 10px; align-self: center; }
+  .ss-grid { display: grid; gap: 3px; width: max-content; align-items: center; }
+  .ss-cell { width: 40px; height: 40px; border-radius: 5px; background: #2b3340; }
+  .ss-cell.ss-bad { background: #7d2a2e; }
+  .ss-cell.ss-visited { background: #1f6f3a; }
+  .ss-cell.ss-head { box-shadow: 0 0 0 3px var(--color-primary); }
+  .ss-axis { font-size: 11px; color: #9da7b3; text-align: center; cursor: default; }
+  #ssMachine svg { max-width: 100%; height: auto; }
+  summary { list-style-position: inside; }
+  details.more { font-size: 14px; color: #9da7b3; }
+  details.more summary { cursor: pointer; color: #58a6ff; }
+  details.more p { margin-top: .4rem; }
+  #pageNav a { display: block; padding: .35rem .75rem; border-left: 3px solid transparent; border-radius: 4px; color: #9da7b3; }
+  #pageNav a:hover { background: var(--color-base-300); color: #fff; }
+  #pageNav a.active { border-left-color: var(--color-primary); background: var(--color-base-200); color: #fff; }
+  #levelRail, #pageNav { max-height: calc(100vh - 3rem); overflow: auto; }
+  .rail-card { border: 1px solid #30363d; border-left: 3px solid #30363d; border-radius: 8px; padding: .65rem .8rem; background: var(--color-base-200); }
+  .rail-card .muted { color: #9da7b3; font-size: 12px; margin-top: .25rem; }
+  .rail-card.active { border-left-color: var(--color-primary); background: var(--color-base-300); }
+  /* Local demo commands: dark code row with copy button */
+  .cmd { display: flex; align-items: center; gap: .5rem; background: #1e1e1e; border: 1px solid #30363d; border-radius: 6px; padding: .35rem .5rem .35rem .8rem; margin-top: .6rem; }
+  .cmd code { flex: 1; min-width: 0; color: #d4d4d4; font: 14px/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd code::before { content: "$ "; color: #6e7681; user-select: none; }
+  .cmd button { flex: none; font: 12px ui-monospace, monospace; color: #9da7b3; background: #252526; border: 1px solid #30363d; border-radius: 4px; padding: .2rem .6rem; cursor: pointer; }
+  .cmd button:hover { color: #fff; border-color: var(--color-primary); }
+  .cmd button.copied { color: var(--color-success); border-color: var(--color-success); }
+  .cmd-note { font-size: 13px; color: #9da7b3; margin: .2rem 0 0 .2rem; }
+  .cmd-note b { color: #e6edf3; font-weight: 600; }
+  .skip-badge { display: inline-block; background: #d29922; color: #1e1e1e; font-size: 11px; font-weight: 700; letter-spacing: .03em; border-radius: 4px; padding: 0 .4rem; margin-right: .3rem; }
+  .cmd-group h3 { font-weight: 600; color: #f0f6fc; }
+</style>
+</head>
+<body class="bg-base-100 text-base-content">
+<div class="mx-auto max-w-[1700px] px-4 min-[1400px]:grid min-[1400px]:grid-cols-[190px_minmax(0,1fr)_270px] min-[1400px]:gap-8">
+<nav id="pageNav" class="hidden min-[1400px]:block sticky top-6 self-start py-10 text-sm space-y-1">
+  <div class="text-xs uppercase tracking-wide opacity-60 mb-2">On this page</div>
+  <a href="#product" data-target="product">The wallet product</a>
+  <a href="#gridIntro" data-target="gridIntro">How to read the grid</a>
+  <a href="#level1" data-target="level1">1 Example tests</a>
+  <a href="#level2" data-target="level2">2 Property tests</a>
+  <a href="#level3" data-target="level3">3 Bounded checking</a>
+  <a href="#level4" data-target="level4">4 Full proof</a>
+  <a href="#vocab" data-target="vocab">5a What is a state?</a>
+  <a href="#statespace" data-target="statespace">5b Machine and grids</a>
+  <a href="#level5" data-target="level5">5 Design checking</a>
+  <a href="#localDemo" data-target="localDemo">Local demo commands</a>
+</nav>
+<main class="min-w-0 space-y-10 py-6 lg:py-10">
+
+  <header class="space-y-3">
+    <h1 class="text-4xl font-bold">5 levels of checking code</h1>
+    <p class="text-lg opacity-80">Same question at every level: what does a green result promise? Levels 1 to 4 check one rule on a wallet, with one bug in one line. Level 5 checks a different kind of bug. Everything on this page is plain JavaScript. The code you see is the code that runs.</p>
+    <label class="flex items-center gap-2 text-sm">Animation speed
+      <select id="animationSpeed" class="select select-sm w-32">
+        <option value="0.5">Slow</option>
+        <option value="1" selected>Normal</option>
+        <option value="2">Fast</option>
+      </select>
+    </label>
+  </header>
+
+  <section class="card card-border bg-base-200" id="product">
+    <div class="card-body space-y-4">
+      <h2 class="card-title">The product: a wallet API</h2>
+      <p><b>Rule:</b> if <code>amount &lt;= balance</code>, <code>withdraw</code> succeeds and returns <code>balance - amount</code>. Otherwise it throws and the balance is unchanged.</p>
+      <div class="space-y-4">
+        <div class="space-y-2">
+          <label class="label cursor-pointer gap-2 w-max"><input id="productFix" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
+          <div class="mockup-code w-full"><pre><code id="src-withdraw"></code></pre></div>
+        </div>
+        <div class="space-y-2">
+          <div class="mockup-code w-full"><pre><code id="src-rule"></code></pre></div>
+          <details class="more">
+            <summary>What does rule.js do?</summary>
+            <p>It runs <code>withdraw(balance, amount)</code>.</p>
+            <p>The rule: if <code>amount &lt;= balance</code>, the call must succeed and return <code>balance - amount</code>. Otherwise it must throw <code>InsufficientFunds</code>.</p>
+            <p>It returns a failure message when the rule breaks, or <code>null</code> when the rule holds. Every grid square is one call to it.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO READ THE GRID -->
+  <section class="card card-border bg-base-200" id="gridIntro">
+    <div class="card-body space-y-4">
+      <h2 class="card-title text-2xl">How to read the grid</h2>
+      <ul class="space-y-1">
+        <li>A wallet function takes 2 inputs: <code>balance</code> and <code>amount</code>.</li>
+        <li>Every possible call is one square. Row = balance (down), column = amount (right), both 0 to 15.</li>
+        <li>One square = one call = one test. Each level below decides which squares get checked.</li>
+        <li>The dashed diagonal is <code>amount == balance</code>. That is where the bug lives.</li>
+      </ul>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="introFix" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
+        <button id="playIntro" class="btn btn-sm">Play</button>
+      </div>
+      <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+        <div>
+          <div id="introGrid"></div>
+          <div class="vl-axis mt-1">top: amount, left: balance</div>
+        </div>
+        <div class="space-y-3">
+          <div id="introReadout" class="rounded-lg border border-base-300 bg-base-100 p-4 font-mono text-sm min-h-24">Hover a square to see the call and its result.</div>
+          <p id="introSummary"></p>
+          <div class="flex flex-wrap gap-5 items-center text-sm">
+            <span class="flex items-center gap-2"><span class="vl-cell ok"></span>checked, passes</span>
+            <span class="flex items-center gap-2"><span class="vl-cell fail"></span>checked, <b>FAILS</b></span>
+            <span class="flex items-center gap-2"><span class="vl-cell first fail"></span>first failing case</span>
+            <span class="flex items-center gap-2"><span class="vl-cell"></span>never checked</span>
+          </div>
+          <details class="more"><summary>Why is every square colored here?</summary><p>This page can afford to check all 256. Real code has billions of squares. In levels 1 to 4 most squares stay dark: never checked.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 1 -->
+  <section class="card card-border bg-base-200" id="level1">
+    <div class="card-body space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="badge badge-primary badge-lg">1</span>
+        <h2 class="card-title text-2xl">Example tests: you pick the inputs</h2>
+        <span class="badge badge-outline">pytest, JUnit, Jest</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="fix1" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
+        <button id="run1" class="btn btn-primary btn-sm">Run</button>
+        <button id="play1" class="btn btn-sm">Play</button>
+        <span class="text-sm opacity-75">Click squares to add or remove your own test inputs. Try a dashed one.</span>
+      </div>
+      <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+        <div><div class="vl-grid vl-clickable" id="g1"></div><div class="vl-axis mt-1">amount → (balance ↓)</div></div>
+        <div class="space-y-3">
+          <div class="mockup-code w-full"><pre><code id="src1"></code></pre></div>
+          <div id="r1"></div>
+          <p><b>A pass means:</b> the code works for those inputs only.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 2 -->
+  <section class="card card-border bg-base-200" id="level2">
+    <div class="card-body space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="badge badge-primary badge-lg">2</span>
+        <h2 class="card-title text-2xl">Property tests: the tool picks many random inputs</h2>
+        <span class="badge badge-outline">Hypothesis, fast-check, jqwik</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="fix2" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
+        <label class="label cursor-pointer gap-2"><input id="edge2" type="checkbox" class="checkbox checkbox-sm"><span>Favor edge values (what real tools do)</span></label>
+        <select id="runs2" class="select select-sm w-28"><option value="100">100 runs</option><option value="1000">1000 runs</option></select>
+        <button id="run2" class="btn btn-primary btn-sm">Run again</button>
+        <button id="play2" class="btn btn-sm">Play</button>
+      </div>
+      <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+        <div><div class="vl-grid" id="g2"></div><div class="vl-axis mt-1">amount → (balance ↓). Values go 0 to 999,999. One square = a range of 62,500.</div></div>
+        <div class="space-y-3">
+          <div class="mockup-code w-full"><pre><code id="src2"></code></pre></div>
+          <div id="r2"></div>
+          <p><b>A pass means:</b> the code works for the random inputs it tried.</p>
+          <details class="more"><summary>Why the bug hides</summary><p>Plain random pairs almost never have <code>amount == balance</code>. Run it a few times, then tick the edge box.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 3 -->
+  <section class="card card-border bg-base-200" id="level3">
+    <div class="card-body space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="badge badge-primary badge-lg">3</span>
+        <h2 class="card-title text-2xl">Bounded checking: search all inputs up to a limit</h2>
+        <span class="badge badge-outline">Kani, CBMC, JBMC</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="fix3" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
+        <label class="flex items-center gap-2 text-sm">Bound <input id="bound3" type="range" min="1" max="16" value="8" class="range range-xs w-40"> <b id="boundv3" class="font-mono">8</b></label>
+        <button id="run3" class="btn btn-primary btn-sm">Run</button>
+        <button id="play3" class="btn btn-sm">Play</button>
+      </div>
+      <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+        <div><div class="vl-grid" id="g3"></div><div class="vl-axis mt-1">amount → (balance ↓). Grey = outside the bound.</div></div>
+        <div class="space-y-3">
+          <div class="mockup-code w-full"><pre><code id="src3"></code></pre></div>
+          <div id="r3"></div>
+          <p><b>A pass means:</b> no input breaks the rule inside the bound.</p>
+          <details class="more"><summary>What the bound means</summary><p>The bound can be a value range or a loop count. A bug at balance 5,000,000 is outside it. Real tools search symbolically instead of looping like this page.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL 4 -->
+  <section class="card card-border bg-base-200" id="level4">
+    <div class="card-body space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="badge badge-primary badge-lg">4</span>
+        <h2 class="card-title text-2xl">Full proof: all inputs, no limit</h2>
+        <span class="badge badge-outline">Dafny, Lean, Rocq, Verus</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="fix4" type="checkbox" class="toggle toggle-success"><span>Fixed code</span></label>
+        <button id="run4" class="btn btn-primary btn-sm">Run</button>
+        <button id="play4" class="btn btn-sm">Play</button>
+      </div>
+      <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+        <div><div class="vl-grid" id="g4"></div><div class="vl-axis mt-1">amount → (balance ↓). The pattern continues forever.</div></div>
+        <div class="space-y-3">
+          <div class="mockup-code w-full"><pre><code id="src4"></code></pre></div>
+          <div id="r4"></div>
+          <details class="more"><summary>Toy version: why this is not a real proof</summary><p>A JS page cannot run a real prover. The code only branches on how <code>amount</code> compares to <code>balance</code>, so three cases cover every integer pair. Real tools (Dafny with Z3) find those cases for you and prove each one. Cost: you write the contract and sometimes guide the prover.</p></details>
+          <p><b>A pass means:</b> no input breaks the rule, with no limit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT IS A STATE -->
+  <section class="card card-border bg-base-200" id="vocab">
+    <div class="card-body space-y-4">
+      <h2 class="card-title text-2xl">Level 5 starts here: what is a state?</h2>
+      <p class="opacity-80">Levels 1 to 4 found a bug inside one line of code. The level 5 bug is in no single line. It appears only when steps happen in a certain order, so it has nothing to do with <code>&lt;</code> versus <code>&lt;=</code>. First, what a state is.</p>
+      <ul class="space-y-1">
+        <li><b>State:</b> one snapshot of the whole system, the value of every variable at one moment.</li>
+        <li><b>Step:</b> one thing that can happen next (click, retry, provider replies).</li>
+        <li><b>Trace:</b> the list of steps taken so far. Many traces can end in the same state.</li>
+        <li><b>State space:</b> every state that can ever be reached.</li>
+      </ul>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="vocabFix" type="checkbox" class="toggle toggle-success"><span>Fixed design: idempotency key</span></label>
+        <button id="vocabNext" class="btn btn-primary btn-sm">Next step</button>
+        <button id="vocabAuto" class="btn btn-sm">Auto-play</button>
+        <button id="vocabReset" class="btn btn-ghost btn-sm">Reset</button>
+      </div>
+      <div id="vocabSteps" class="flex flex-wrap items-center gap-1"></div>
+      <div id="vocabState" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+      <div id="vocabRule"></div>
+      <p id="vocabCounts" class="text-sm opacity-80"></p>
+    </div>
+  </section>
+
+  <!-- STATE SPACE: machine, grid of 2 orders, grid of 4 orders -->
+  <section class="card card-border bg-base-200" id="statespace">
+    <div class="card-body space-y-4">
+      <h2 class="card-title text-2xl">The same states, drawn as a machine and as a grid</h2>
+      <p class="opacity-80">Uses the "Fixed design" switch above. Every box and every grid label carries the same state number: S0, S1, and so on.</p>
+
+      <details open class="rounded-lg border border-base-300 bg-base-100 p-4">
+        <summary class="cursor-pointer font-semibold">1. One order as a state machine (<span id="ssNodeCount"></span> states)</summary>
+        <div class="mt-4 space-y-2">
+          <button id="ssExplore" class="btn btn-sm">Explore all states</button>
+          <div id="ssMachine" class="overflow-x-auto"></div>
+          <p class="text-sm opacity-80">Box = state. Arrow = step. Blue border = the state the walk above is in. Red arrows = the shortest trace that breaks the rule.</p>
+        </div>
+      </details>
+
+      <details open class="rounded-lg border border-base-300 bg-base-100 p-4">
+        <summary class="cursor-pointer font-semibold">2. Two orders at once: every combination is one cell</summary>
+        <div class="mt-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="pairStep" class="btn btn-primary btn-sm">Random step</button>
+            <button id="pairRun" class="btn btn-sm">Run to the end</button>
+            <button id="pairReset" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+          <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+            <div><div id="pairGrid" class="ss-grid"></div><div class="vl-axis mt-1">rows: state of order 1. columns: state of order 2.</div></div>
+            <div class="space-y-2"><p id="pairInfo"></p><p id="pairLog" class="font-mono text-sm opacity-80 whitespace-pre-line"></p></div>
+          </div>
+        </div>
+      </details>
+
+      <details open class="rounded-lg border border-base-300 bg-base-100 p-4">
+        <summary class="cursor-pointer font-semibold">3. Four orders: <span id="ssBigCount"></span> cells</summary>
+        <div class="mt-4 space-y-2">
+          <canvas id="bigGrid"></canvas>
+          <p id="bigInfo" class="text-sm"></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- LEVEL 5 -->
+  <section class="card card-border bg-base-200" id="level5">
+    <div class="card-body space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="badge badge-primary badge-lg">5</span>
+        <h2 class="card-title text-2xl">Design checking: search every order of steps</h2>
+        <span class="badge badge-outline">TLA+, Quint, Alloy, P</span>
+      </div>
+      <p>Different target: the <b>design</b> of a refund flow, not one function. Rule: <code>refunded &lt;= paid</code> (paid is 100).</p>
+      <details class="more"><summary>How the flow works</summary><p>The payment provider can time out, so the client retries. The checker tries every order of steps.</p></details>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="label cursor-pointer gap-2"><input id="fix5" type="checkbox" class="toggle toggle-success"><span>Fixed design: idempotency key</span></label>
+        <button id="run5" class="btn btn-primary btn-sm">Run</button>
+      </div>
+      <div class="mockup-code w-full"><pre><code id="src5"></code></pre></div>
+      <div class="card card-border bg-base-100"><div class="card-body"><div id="m5" class="vl-diagram"></div></div></div>
+      <div id="r5"></div>
+      <p><b>A pass means:</b> no order of steps breaks the rule, within the model.</p>
+      <details class="more"><summary>Why unit tests miss this bug</summary><p>It needs a timeout plus two successes in one order.</p></details>
+    </div>
+  </section>
+
+  <!-- LOCAL DEMO COMMANDS (reference, collapsed) -->
+  <section class="card card-border bg-base-200" id="localDemo">
+    <div class="card-body space-y-3">
+      <details class="rounded-lg border border-base-300 bg-base-100 p-4">
+        <summary class="cursor-pointer font-semibold text-lg">Local demo commands (reference)</summary>
+        <div class="mt-4 space-y-6">
+          <p class="opacity-80">Commands are in demo order. Timings are approximate. Source: <code>shopfront/README.md</code> and <code>shopfront/app/refunds/README.md</code>.</p>
+    <div class="cmd-group">
+      <h3>Pre-flight</h3>
+      <p class="cmd-note">Terminal A = <code>shopfront/</code>. Terminal B = <code>shopfront/specs/refunds/</code>. Start from the repo root. Set <code>JAVA_HOME</code> to your own JDK (the path below is a Homebrew example); Quint with the TLC backend needs Java 17 or newer.</p>
+      <div class="cmd"><code>cd shopfront</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> Terminal A working folder.</p>
+      <div class="cmd"><code>export JAVA_HOME=/opt/homebrew/opt/openjdk@25 PATH=/opt/homebrew/opt/openjdk@25/bin:$PATH</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> no output. Needed in every terminal that runs <code>quint verify</code> (Terminal B at least).</p>
+      <div class="cmd"><code>quint --version &amp;&amp; java -version 2&gt;&amp;1 | head -1 &amp;&amp; dot -V &amp;&amp; uv --version</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>0.33.1</code>, <code>openjdk version "25…"</code>, <code>graphviz version 14…</code>, <code>uv 0.9…</code>.</p>
+      <div class="cmd"><code>ls ~/.quint</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>apalache-dist-…</code> and <code>rust-evaluator-…</code> are present (needed by the state graph script).</p>
+    </div>
+    <div class="cmd-group">
+      <h3>Step 1, Terminal A (<code>shopfront/</code>): tests, then walk the traces</h3>
+      <div class="cmd"><code>uv run --with pytest pytest -q</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>5 passed</code> in well under a second (about 1 s with uv start-up).</p>
+      <div class="cmd"><code>python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --budget 10</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>distinct states : 2,401</code>, <code>complete traces : 79,316,664</code>. After 10 s: about 1.7 million walked (about 2%), the rest needs about 7.5 minutes.</p>
+      <div class="cmd"><code>python3 scripts/explore_refund_traces.py --orders 4 --sends 4 --budget 10</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> run, read the estimate, Ctrl-C. <code>distinct states : 65,536</code>, <code>complete traces : 125,307,761,175,303,720</code> (about 1.25e17). The script stops itself when the 10 s budget ends and prints <code>the rest needs about … years</code> (26,599 and 25,764 in two runs). Press Ctrl-C only if it is still running; Ctrl-C before the budget ends loses the estimate line.</p>
+    </div>
+    <div class="cmd-group">
+      <h3>Step 2, Terminal B (<code>shopfront/specs/refunds/</code>): TLC checks every state</h3>
+      <p class="cmd-note">Committed state: <code>idempotencyKey</code> is <code>true</code> in <code>refund_n.qnt</code> and <code>false</code> in <code>refund.qnt</code>. The <code>sed</code> lines are macOS syntax.</p>
+      <div class="cmd"><code>cd specs/refunds</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> Terminal B working folder (from <code>shopfront/</code>). From the repo root: <code>cd shopfront/specs/refunds</code>. Run the Java <code>export</code> from pre-flight here too.</p>
+      <div class="cmd"><code>quint verify refund_n.qnt --backend=tlc --invariant=noOverRefund</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>65536 distinct states found</code>, <code>[ok] No violation found (≈1000ms)</code>, about 1.4 s wall time including the JVM. The 1.25e17 traces are never walked one by one.</p>
+      <div class="cmd"><code>sed -i '' 's/idempotencyKey = true/idempotencyKey = false/' refund_n.qnt &amp;&amp; quint verify refund_n.qnt --backend=tlc --invariant=noOverRefund</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><span class="skip-badge">OPTIONAL</span> <b>Expect:</b> <code>[violation] Found an issue</code> and <code>error: found a counterexample</code>, about 1.4 s (456 states seen). Step 3 shows the bug on <code>refund.qnt</code>.</p>
+      <div class="cmd"><code>sed -i '' 's/idempotencyKey = false/idempotencyKey = true/' refund_n.qnt</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><span class="skip-badge">OPTIONAL</span> <b>Expect:</b> restores <code>true</code> in <code>refund_n.qnt</code>. Only needed if the flip above was run.</p>
+    </div>
+    <div class="cmd-group">
+      <h3>Step 3, Terminal B (<code>shopfront/specs/refunds/</code>): live demo, the bug</h3>
+      <div class="cmd"><code>quint run refund.qnt --invariant=noOverRefund</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>[violation]</code> at <code>[State 4]</code> with <code>refunded: 200</code>, in well under 1 s. Single-order flow, 4 steps. No <code>--seed</code>.</p>
+      <div class="cmd"><code>quint verify refund.qnt --invariant=noOverRefund</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> same violation, about 2 s (default Apalache backend).</p>
+    </div>
+    <div class="cmd-group">
+      <h3>Step 3, Terminal A (<code>shopfront/</code>): optional state graph</h3>
+      <p class="cmd-note">Draws the 7-state graph of the single-order flow.</p>
+      <div class="cmd"><code>./scripts/draw_state_graph.sh specs/refunds/refund.qnt</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>7 states, 6 edges … 1 violating</code>, then <code>wrote …/out/refund/states.png</code> (opens the PNG), about 1 s. Add <code>--no-open</code> to skip opening it. Refuses specs over 60 states, so not <code>refund_n.qnt</code>.</p>
+    </div>
+    <div class="cmd-group">
+      <h3>Step 4, Terminal B (<code>shopfront/specs/refunds/</code>): the fix</h3>
+      <div class="cmd"><code>sed -i '' 's/idempotencyKey = false/idempotencyKey = true/' refund.qnt &amp;&amp; quint run refund.qnt --invariant=noOverRefund</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>[ok] No violation found</code>, about 0.3 s. Sampled runs, not a proof.</p>
+      <div class="cmd"><code>quint verify refund.qnt --invariant=noOverRefund</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>[ok] No violation found</code>. Both pass.</p>
+      <div class="cmd"><code>sed -i '' 's/idempotencyKey = true/idempotencyKey = false/' refund.qnt</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> restores the committed state (<code>false</code> in <code>refund.qnt</code>). Run when done.</p>
+    </div>
+    <div class="cmd-group">
+      <h3>Optional extras</h3>
+      <p class="cmd-note">Terminal A for the walk and the SVG graph, Terminal B for the trace explorer.</p>
+      <div class="cmd"><code>python3 scripts/explore_refund_traces.py --orders 3 --sends 2 --bug</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> <code>VIOLATION</code> with a 4-step trace (click, retry, land, land) in well under 1 s.</p>
+      <div class="cmd"><code>./scripts/draw_state_graph.sh specs/refunds/refund.qnt --svg</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> same 7-state graph, plus <code>out/refund/states.svg</code>. For big models add <code>--project phase</code> (merges states that look the same): <code>./scripts/draw_state_graph.sh specs/refunds/refund_n.qnt --project phase --svg</code> gives 15 nodes from 65,536 states in about 10 s.</p>
+      <div class="cmd"><code>quint run refund.qnt --invariant=noOverRefund --out-itf=trace.itf.json</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> writes the 4-step violation trace as ITF JSON (overwrites the tracked <code>trace.itf.json</code>), about 0.3 s. Needs <code>idempotencyKey = false</code> in <code>refund.qnt</code>.</p>
+      <div class="cmd"><code>quint-trace-explorer trace.itf.json</code><button type="button" class="cmd-copy">Copy</button></div>
+      <p class="cmd-note"><b>Expect:</b> interactive terminal UI (Rust, <code>~/.cargo/bin</code>). Arrow keys step through states, <code>d</code> diffs two states. Add <code>-a</code> to auto-expand changed variables.</p>
+    </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="space-y-3 min-[1400px]:hidden">
+    <h2 class="text-2xl font-semibold">Compare</h2>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead><tr><th>Level</th><th>Who picks inputs</th><th>Green means</th><th>Typical cost</th></tr></thead>
+        <tbody>
+          <tr><td>1 Example</td><td>You</td><td>Works for those inputs</td><td>Minutes</td></tr>
+          <tr><td>2 Property</td><td>Tool, random</td><td>Works for the random inputs tried</td><td>Minutes, plus thinking of rules</td></tr>
+          <tr><td>3 Bounded</td><td>Tool, exhaustive</td><td>No failure up to bound N</td><td>Hours, plus a harness</td></tr>
+          <tr><td>4 Proof</td><td>Tool, symbolic</td><td>No failure for any input</td><td>Days, plus proof skill</td></tr>
+          <tr><td>5 Design</td><td>Tool, all step orders</td><td>No order of steps fails (in the model)</td><td>Days, plus a model of the design</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+<aside id="levelRail" class="hidden min-[1400px]:block sticky top-6 self-start py-10 text-sm space-y-3">
+  <div class="text-xs uppercase tracking-wide opacity-60">What a green result means</div>
+  <div class="rail-card" data-level="1"><b>1 Example tests</b><div>Works for those inputs only.</div><div class="muted">Inputs picked by: a human</div></div>
+  <div class="rail-card" data-level="2"><b>2 Property tests</b><div>Works for the random inputs tried.</div><div class="muted">Inputs picked by: the tool, random</div></div>
+  <div class="rail-card" data-level="3"><b>3 Bounded checking</b><div>No failure up to bound N.</div><div class="muted">Inputs picked by: the tool, exhaustive</div></div>
+  <div class="rail-card" data-level="4"><b>4 Full proof</b><div>No failure for any input.</div><div class="muted">Inputs picked by: the tool, symbolic</div></div>
+  <div class="rail-card" data-level="5"><b>5 Design checking</b><div>No order of steps fails, in the model.</div><div class="muted">Steps picked by: the tool, every order</div></div>
+</aside>
+</div>
+
+<script>
+// ---------- The product under test ----------
+function withdrawBuggy(balance, amount) {
+  if (amount < balance)
+    return balance - amount;
+  throw new Error("InsufficientFunds");
+}
+function withdrawFixed(balance, amount) {
+  if (amount <= balance)
+    return balance - amount;
+  throw new Error("InsufficientFunds");
+}
+
+// The rule. Returns null if it holds, or a message describing the failure.
+function breaksRule(withdraw, balance, amount) {
+  let result, threw = false;
+  try { result = withdraw(balance, amount); }
+  catch { threw = true; }
+  const call = `withdraw(${balance}, ${amount})`;
+  if (amount <= balance && (threw || result !== balance - amount))
+    return `${call} threw, expected ${balance - amount}`;
+  if (amount > balance && !threw)
+    return `${call} returned ${result}, expected a throw`;
+  return null;
+}
+
+// ---------- Level 1: example tests ----------
+function runExamples(withdraw, picks) {
+  // picks = [[balance, amount], ...]
+  return picks.map(([balance, amount]) => ({
+    balance, amount,
+    fail: breaksRule(withdraw, balance, amount),
+  }));
+}
+
+// ---------- Level 2: property test (random inputs) ----------
+function runRandom(withdraw, runs, favorEdges) {
+  const pick = () => Math.floor(Math.random() * 1e6);
+  const out = [];
+  for (let run = 0; run < runs; run++) {
+    const balance = pick();
+    const edge = favorEdges && Math.random() < 0.3;
+    const amount = edge ? balance : pick();
+    out.push({ balance, amount,
+      fail: breaksRule(withdraw, balance, amount) });
+  }
+  return out;
+}
+
+// ---------- Level 3: bounded check (every pair below the bound) ----------
+function runBounded(withdraw, bound) {
+  const out = [];
+  for (let balance = 0; balance < bound; balance++)
+    for (let amount = 0; amount < bound; amount++)
+      out.push({ balance, amount,
+        fail: breaksRule(withdraw, balance, amount) });
+  return out;
+}
+
+// ---------- Level 4: proof by cases (toy) ----------
+// One representative per case covers every integer pair, because the code
+// only branches on how amount compares to balance.
+function proveByCases(withdraw) {
+  const cases = [
+    { name: "amount < balance", sample: [1, 0] },
+    { name: "amount = balance", sample: [0, 0] },
+    { name: "amount > balance", sample: [0, 1] },
+  ];
+  return cases.map((testCase) => ({
+    ...testCase,
+    fail: breaksRule(withdraw, ...testCase.sample),
+  }));
+}
+
+// ---------- Level 5: design model (refund flow with retries) ----------
+// State: phase, refunded, inflight (requests the provider has not answered), sent, acknowledged.
+function step(state, fixed) {
+  const next = [];
+  const add = (name, change) =>
+    next.push([name, { ...state, ...change }]);
+  const { phase, refunded, inflight, sent, acknowledged } = state;
+
+  if (phase === "idle") {
+    add("click Refund",
+        { phase: "refunding", inflight: 1, sent: 1 });
+    add("cancel order", { phase: "cancelled" });
+  }
+  if (phase === "refunding" && !acknowledged && sent < 2)
+    add("timeout, retry",
+        { inflight: inflight + 1, sent: sent + 1 });
+  if (inflight > 0) {
+    // idempotency key: the provider ignores a repeat
+    const credit = fixed && refunded > 0 ? 0 : 100;
+    add("provider lands a request", {
+      inflight: inflight - 1,
+      refunded: refunded + credit,
+      acknowledged: true,
+    });
+  }
+  return next;
+}
+function invariant(state) {
+  const paid = 100;
+  return state.refunded <= paid;
+}
+
+function explore(fixed) {                          // breadth-first over every order of steps
+  const start = { phase: "idle", refunded: 0, inflight: 0, sent: 0, acknowledged: false };
+  const key = (s) => `${s.phase}|${s.refunded}|${s.inflight}|${s.sent}|${s.acknowledged}`;
+  const seen = new Map([[key(start), { s: start, id: 0, parent: null, via: null }]]);
+  const edges = [], queue = [start];
+  while (queue.length) {
+    const s = queue.shift(), from = seen.get(key(s));
+    for (const [via, t] of step(s, fixed)) {
+      let to = seen.get(key(t));
+      if (!to) { to = { s: t, id: seen.size, parent: from, via }; seen.set(key(t), to); queue.push(t); }
+      edges.push({ from: from.id, to: to.id, via });
+    }
+  }
+  const nodes = [...seen.values()];
+  const bad = nodes.filter(n => !invariant(n.s));
+  let trace = null;
+  if (bad.length) { trace = []; for (let n = bad[0]; n.parent; n = n.parent) trace.unshift(n); }
+  return { nodes, edges, bad, trace };
+}
+</script>
+
+<script>
+// ---------- Page wiring (not part of the lesson) ----------
+const N = 16, $ = (id) => document.getElementById(id);
+const fn = (f) => f.toString();
+
+// Shared stepping helper: one timer per slot, so a new run replaces the old one
+const TICK_SECONDS = 0.04;
+const animationTimers = {};
+const animationSpeed = () => +$("animationSpeed").value;
+function stopAnimation(slot) {
+  clearInterval(animationTimers[slot]);
+  delete animationTimers[slot];
+}
+function playSteps(slot, stepCount, stepsPerSecond, onStep, onEnd = () => {}) {
+  stopAnimation(slot);
+  let elapsedSteps = 0, shownSteps = 0;
+  function tick() {
+    const dueSteps = Math.min(stepCount, Math.floor(elapsedSteps) + 1);
+    while (shownSteps < dueSteps) onStep(shownSteps++);
+    if (elapsedSteps >= stepCount) { stopAnimation(slot); onEnd(); }
+    elapsedSteps += TICK_SECONDS * stepsPerSecond * animationSpeed();
+  }
+  animationTimers[slot] = setInterval(tick, TICK_SECONDS * 1000);
+  tick();
+}
+
+// Tiny syntax highlighter: comment | string | keyword | number | function call
+const TOKEN = /(\/\/.*)|(`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(function|return|const|let|if|for|try|catch|throw|new|else|true|false|null)\b|\b(\d[\d_]*)\b|\b([A-Za-z_$][\w$]*)(?=\()/g;
+const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function highlight(code) {
+  let html = "", last = 0;
+  for (const match of code.matchAll(TOKEN)) {
+    const kind = match[1] ? "c" : match[2] ? "s" : match[3] ? "k" : match[4] ? "n" : "f";
+    html += escapeHtml(code.slice(last, match.index)) + `<span class="tok-${kind}">${escapeHtml(match[0])}</span>`;
+    last = match.index + match[0].length;
+  }
+  html += escapeHtml(code.slice(last));
+  return html.split("\n").map((line) => `<span class="line">${line}</span>`).join("");
+}
+const DIFF_OPERATOR = /(\(amount )(&lt;=?)( balance\))/;
+function markDifferingOperator(html, isFixed) {
+  const kind = isFixed ? "is-fixed" : "is-buggy";
+  return html.replace(DIFF_OPERATOR,
+    `$1<span class="tok-diff ${kind}">$2</span>$3`);
+}
+function showCode(id, code, fileName, decorate = (html) => html) {
+  const panel = $(id).closest(".mockup-code");
+  panel.querySelector(".code-tab")?.remove();
+  panel.insertAdjacentHTML("afterbegin", `<div class="code-tab">${fileName}</div>`);
+  $(id).innerHTML = decorate(highlight(code));
+}
+function showWithdrawCode(isFixed) {
+  const code = fn(isFixed ? withdrawFixed : withdrawBuggy);
+  showCode("src-withdraw", code, "withdraw.js",
+    (html) => markDifferingOperator(html, isFixed));
+}
+showWithdrawCode(false);
+showCode("src-rule", fn(breaksRule), "rule.js");
+showCode("src1", fn(runExamples), "level1_examples.js");
+showCode("src2", fn(runRandom), "level2_random.js");
+showCode("src3", fn(runBounded), "level3_bounded.js");
+showCode("src4", fn(proveByCases), "level4_proof.js");
+showCode("src5", fn(step) + "\n\n" + fn(invariant), "level5_design.js");
+
+const grids = {};
+function makeGrid(id) {
+  const g = $("g" + id); g.innerHTML = ""; grids[id] = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const el = document.createElement("div"); el.className = "vl-cell"; el.dataset.r = r; el.dataset.c = c;
+    g.appendChild(el); grids[id].push(el);
+  }
+}
+const wd = (id) => ($("fix" + id).checked ? withdrawFixed : withdrawBuggy);
+
+// cells = [{cell:[row,col], fail, label}]
+function paint(id, cells, picks) {
+  const best = new Map();
+  for (const x of cells) {
+    const k = x.cell[0] * N + x.cell[1], p = best.get(k);
+    if (!p || (x.fail && !p.fail)) best.set(k, x);
+  }
+  const first = cells.find(x => x.fail);
+  grids[id].forEach((el, k) => {
+    const x = best.get(k);
+    el.className = "vl-cell" + (el.dataset.r === el.dataset.c ? " diag" : "")
+      + (x ? (x.fail ? " fail" : " ok") : "") + (x && x === first ? " first" : "")
+      + (picks && picks.has(k) ? " pick" : "");
+    el.title = x ? `${x.label} → ${x.fail ? "FAIL: " + x.fail : "ok"}` : "not checked";
+  });
+}
+
+function verdict(id, items, fixed, passMsg, blindMsg, unit = "checked inputs") {
+  const fails = items.filter(x => x.fail);
+  let html;
+  if (fails.length) {
+    const chips = fails.slice(0, 8).map(f => `<span class="badge badge-sm font-mono">${f.label}</span>`).join("")
+      + (fails.length > 8 ? `<span class="badge badge-ghost badge-sm">+${fails.length - 8} more</span>` : "");
+    html = `<div class="alert alert-error"><div class="space-y-2">
+      <div><b>FAIL</b> on ${fails.length} of ${items.length} ${unit}.</div>
+      <div class="font-mono text-sm">Failing case: ${fails[0].fail}</div>
+      <div class="flex flex-wrap gap-1">${chips}</div></div></div>`;
+  } else if (!fixed) {
+    html = `<div class="alert alert-warning"><div class="space-y-1"><div><b>PASS</b>, ${passMsg}</div>
+      <div class="text-sm"><b>But the bug is still in the code.</b> ${blindMsg}</div></div></div>`;
+  } else {
+    html = `<div class="alert alert-success"><div><b>PASS</b>, ${passMsg}</div></div>`;
+  }
+  $("r" + id).innerHTML = html;
+}
+
+const lbl = (b, a) => `withdraw(${b}, ${a})`;
+
+// Levels 1 to 4: each plan holds the cells, how they are revealed, and the verdict
+const toCell = (result) => ({
+  cell: [result.balance, result.amount],
+  fail: result.fail,
+  label: lbl(result.balance, result.amount),
+});
+const eachCellOnce = (cells) => cells.map((_, index) => index + 1);
+const allSquares = () => Array.from({ length: N * N },
+  (_, index) => [Math.floor(index / N), index % N]);
+
+function paintLevel(id, plan, cellCount = plan.cells.length) {
+  paint(id, plan.cells.slice(0, cellCount), plan.picks);
+}
+function runLevel(id, plan) {
+  stopAnimation("grid");
+  paintLevel(id, plan);
+  plan.finish();
+}
+function playLevel(id, plan) {
+  const stepEnds = plan.stepEnds ?? eachCellOnce(plan.cells);
+  $("r" + id).innerHTML = "";
+  paintLevel(id, plan, 0);
+  playSteps("grid", stepEnds.length, plan.stepsPerSecond,
+    (index) => {
+      paintLevel(id, plan, stepEnds[index]);
+      plan.describeStep?.(index);
+    },
+    plan.finish);
+}
+
+// Level 1
+const picks1 = new Set([10 * N + 3, 4 * N + 9, 0 * N + 5]);
+function plan1() {
+  const isFixed = $("fix1").checked, withdraw = wd(1);
+  const picks = [...picks1].map((key) => [Math.floor(key / N), key % N]);
+  const cells = runExamples(withdraw, picks).map(toCell);
+  return {
+    cells, picks: picks1, stepsPerSecond: 2,
+    finish: () => verdict(1, cells, isFixed,
+      `works for your ${cells.length} inputs.`,
+      "No test used amount == balance. "
+        + "Click a dashed square to add one.",
+      "tests"),
+  };
+}
+// Level 2
+const rangeOf = (value) => Math.min(15, Math.floor(value / 62500));
+function randomDropEnds(total) {
+  const stepEnds = [];
+  let end = 0;
+  while (end < total) {
+    end = Math.min(total, end < 100 ? end + 1 : end + 100);
+    stepEnds.push(end);
+  }
+  return stepEnds;
+}
+function plan2() {
+  const isFixed = $("fix2").checked, withdraw = wd(2);
+  const cells = runRandom(withdraw, +$("runs2").value,
+    $("edge2").checked).map((result) => ({
+    cell: [rangeOf(result.balance), rangeOf(result.amount)],
+    fail: result.fail,
+    label: lbl(result.balance, result.amount),
+  }));
+  return {
+    cells, stepsPerSecond: 25,
+    stepEnds: randomDropEnds(cells.length),
+    finish: () => verdict(2, cells, isFixed,
+      `works for ${cells.length} random pairs.`,
+      "Chance of amount == balance in a random pair is "
+        + "1 in 1,000,000. Tick \"Favor edge values\" "
+        + "and run again.",
+      "random pairs"),
+  };
+}
+// Level 3
+function plan3() {
+  const isFixed = $("fix3").checked, withdraw = wd(3);
+  const bound = +$("bound3").value;
+  $("boundv3").textContent = bound;
+  const cells = runBounded(withdraw, bound).map(toCell);
+  return {
+    cells, stepsPerSecond: 4,
+    stepEnds: Array.from({ length: bound },
+      (_, row) => (row + 1) * bound),
+    finish: () => verdict(3, cells, isFixed,
+      `all ${cells.length} pairs with values below ${bound} `
+        + "work. Nothing is known outside the bound.",
+      "Raise the bound only if bugs hide at larger "
+        + "values. Here the bug is at every size.",
+      "pairs"),
+  };
+}
+// Level 4
+const caseIndexOf = (row, column) =>
+  column < row ? 0 : column === row ? 1 : 2;
+function plan4() {
+  const isFixed = $("fix4").checked, cases = proveByCases(wd(4));
+  const regions = cases.map((testCase, caseIndex) =>
+    allSquares()
+      .filter(([row, column]) => caseIndexOf(row, column) === caseIndex)
+      .map((square) => ({
+        cell: square, fail: testCase.fail,
+        label: `case "${testCase.name}"`,
+      })));
+  let revealed = 0;
+  const stepEnds = regions.map((region) => revealed += region.length);
+  return {
+    cells: regions.flat(), stepsPerSecond: 1, stepEnds,
+    describeStep: (index) => {
+      $("r4").innerHTML = `<p class="font-mono text-sm">Case: `
+        + `${escapeHtml(cases[index].name)}</p>`;
+    },
+    finish: () => verdict(4, cases.map((testCase) => ({
+      fail: testCase.fail
+        && `case "${testCase.name}": ${testCase.fail}`,
+      label: testCase.name,
+    })), isFixed,
+    "proven for every integer pair: all 3 cases hold.",
+    "", "cases"),
+  };
+}
+const plans = { 1: plan1, 2: plan2, 3: plan3, 4: plan4 };
+const run1 = () => runLevel(1, plan1());
+const run2 = () => runLevel(2, plan2());
+const run3 = () => runLevel(3, plan3());
+const run4 = () => runLevel(4, plan4());
+// Level 5
+async function run5() {
+  const f = $("fix5").checked, { nodes, edges, bad, trace } = explore(f);
+  const label = (n) => n.s.phase === "idle" ? "start" : n.s.phase === "cancelled" ? "cancelled"
+    : `refunded=${n.s.refunded}<br/>in flight=${n.s.inflight}`;
+  const onTrace = new Set((trace || []).map(n => n.id)), traceEdges = [];
+  let src = "flowchart TD\n";
+  nodes.forEach(n => { src += `  s${n.id}["${label(n)}${invariant(n.s) ? "" : "<br/>RULE BROKEN"}"]\n`; });
+  edges.forEach((e, i) => {
+    src += `  s${e.from} -->|"${e.via}"| s${e.to}\n`;
+    if (trace && onTrace.has(e.to) && trace.some(n => n.id === e.to && n.parent.id === e.from && n.via === e.via)) traceEdges.push(i);
+  });
+  src += "  classDef bad stroke:#ef4444,stroke-width:4px\n";
+  if (bad.length) src += `  class ${bad.map(n => "s" + n.id).join(",")} bad\n`;
+  if (traceEdges.length) src += `  linkStyle ${traceEdges.join(",")} stroke:#ef4444,stroke-width:3px\n`;
+  await window.drawMermaid($("m5"), src);
+  if (bad.length) {
+    const chips = trace.map((n, i) => `<span class="badge ${i === trace.length - 1 ? "badge-error" : "badge-neutral"}">${i + 1}. ${n.via}</span>`).join(" → ");
+    $("r5").innerHTML = `<div class="alert alert-error"><div class="space-y-2">
+      <div><b>FAIL</b>: the checker explored ${nodes.length} states and found ${bad.length} that break the rule.</div>
+      <div class="font-mono text-sm">Failing order of steps (shortest): paid=100, final refunded=${bad[0].s.refunded}</div>
+      <div class="flex flex-wrap items-center gap-1">${chips}</div></div></div>`;
+  } else {
+    $("r5").innerHTML = `<div class="alert alert-success"><div><b>PASS</b>, all ${nodes.length} reachable states and ${edges.length} steps keep refunded &lt;= paid.</div></div>`;
+  }
+}
+
+// Wire up
+[1, 2, 3, 4].forEach(makeGrid);
+$("g1").addEventListener("click", (e) => {
+  const el = e.target.closest(".vl-cell"); if (!el) return;
+  const k = +el.dataset.r * N + +el.dataset.c;
+  picks1.has(k) ? picks1.delete(k) : picks1.add(k); run1();
+});
+const runs = { 1: run1, 2: run2, 3: run3, 4: run4, 5: run5 };
+for (const id of [1, 2, 3, 4, 5]) {
+  $("run" + id).addEventListener("click", runs[id]);
+  $("fix" + id).addEventListener("change", runs[id]);
+}
+for (const id of [1, 2, 3, 4]) {
+  $("play" + id).addEventListener("click",
+    () => playLevel(id, plans[id]()));
+}
+$("bound3").addEventListener("input", run3);
+$("edge2").addEventListener("change", run2);
+$("runs2").addEventListener("change", run2);
+// What is a state: walk one trace of the refund model, one step per click
+const refundStart = { phase: "idle", refunded: 0, inflight: 0, sent: 0, acknowledged: false };
+const walkedSteps = ["click Refund", "timeout, retry", "provider lands a request", "provider lands a request"];
+const stateFields = ["phase", "refunded", "inflight", "sent", "acknowledged"];
+let walkIndex = 0;
+function walkStates(fixed) {
+  const states = [{ via: "start", s: refundStart }];
+  for (const label of walkedSteps) {
+    const [, next] = step(states.at(-1).s, fixed).find(([via]) => via === label);
+    states.push({ via: label, s: next });
+  }
+  return states;
+}
+function renderWalk(showToken = false) {
+  const states = walkStates($("vocabFix").checked), current = states[walkIndex], previous = states[walkIndex - 1];
+  const token = showToken && previous
+    ? { from: stateKey(previous.s), to: stateKey(current.s), via: current.via }
+    : null;
+  $("vocabSteps").innerHTML = states.map((x, i) =>
+    `<span class="badge ${i === walkIndex ? "badge-primary" : i < walkIndex ? "badge-neutral" : "badge-ghost"}">${i === 0 ? "start" : i + ". " + x.via}</span>`
+  ).join(" → ");
+  $("vocabState").innerHTML = stateFields.map((field) => {
+    const changed = previous && previous.s[field] !== current.s[field];
+    return `<div class="rounded-lg border ${changed ? "border-primary" : "border-base-300"} bg-base-100 p-3">
+      <div class="text-xs opacity-70">${field}</div><div class="font-mono text-xl">${current.s[field]}</div></div>`;
+  }).join("");
+  $("vocabRule").innerHTML = invariant(current.s)
+    ? `<div class="alert alert-success"><div><b>Rule holds:</b> refunded (${current.s.refunded}) &lt;= paid (100)</div></div>`
+    : `<div class="alert alert-error"><div><b>Rule broken:</b> refunded (${current.s.refunded}) &gt; paid (100). This state ends the trace.</div></div>`;
+  $("vocabNext").disabled = walkIndex === states.length - 1;
+  const count = explore(true).nodes.length;
+  $("vocabCounts").textContent = `This model has ${count} states for one order. Two orders at once: ${count} x ${count} = ${count ** 2}. Four orders: ${count ** 4}. Every extra order multiplies the count.`;
+  renderMachine(explore($("vocabFix").checked), stateKey(current.s), { token });
+}
+function playWalk() {
+  if (walkIndex === walkedSteps.length) walkIndex = 0;
+  playSteps("machine", walkedSteps.length - walkIndex, 1,
+    () => { walkIndex++; renderWalk(true); });
+}
+function playExploration() {
+  const model = explore($("vocabFix").checked);
+  const layerCount = Math.max(...model.nodes.map(nodeDepth)) + 1;
+  const currentKey = stateKey(walkStates($("vocabFix").checked)[walkIndex].s);
+  playSteps("machine", layerCount, 1 / 0.8,
+    (visibleDepth) => renderMachine(model, currentKey, { visibleDepth }),
+    () => renderWalk());
+}
+$("vocabNext").addEventListener("click", () => { stopAnimation("machine"); walkIndex++; renderWalk(true); });
+$("vocabAuto").addEventListener("click", playWalk);
+$("ssExplore").addEventListener("click", playExploration);
+$("vocabReset").addEventListener("click", () => { stopAnimation("machine"); walkIndex = 0; renderWalk(); });
+
+// ---------- State space: machine, grid of 2 orders, grid of 4 orders ----------
+const stateKey = (state) => `${state.phase}|${state.refunded}|${state.inflight}|${state.sent}|${state.acknowledged}`;
+const describeState = (state) => `${state.phase}, refunded ${state.refunded}, inflight ${state.inflight}, sent ${state.sent}, acknowledged ${state.acknowledged}`;
+const shortStepName = { "click Refund": "click", "cancel order": "cancel", "timeout, retry": "retry", "provider lands a request": "provider lands" };
+
+function outgoingEdges(model) {
+  const outgoing = model.nodes.map(() => []);
+  model.edges.forEach((edge) => outgoing[edge.from].push(edge));
+  return outgoing;
+}
+
+// Complete traces for N independent orders: paths from the start to a position with no step left.
+function countTraces(orderCount, outgoing) {
+  const memo = new Map();
+  const count = (position) => {
+    const id = position.join(",");
+    if (memo.has(id)) return memo.get(id);
+    let total = 0, hasStep = false;
+    position.forEach((nodeId, order) => outgoing[nodeId].forEach((edge) => {
+      hasStep = true;
+      total += count(position.with(order, edge.to));
+    }));
+    memo.set(id, hasStep ? total : 1);
+    return memo.get(id);
+  };
+  return count(Array(orderCount).fill(0));
+}
+
+function nodeDepth(node) {
+  let depth = 0;
+  for (let ancestor = node; ancestor.parent; ancestor = ancestor.parent) depth++;
+  return depth;
+}
+
+function renderMachine(model, currentKey, { token = null, visibleDepth = Infinity } = {}) {
+  const boxWidth = 240, boxHeight = 74, columnGap = 40, rowGap = 80, margin = 24, loopRoom = 90;
+  const layers = [];
+  model.nodes.forEach((node) => { (layers[nodeDepth(node)] ??= []).push(node); });
+  const widest = Math.max(...layers.map((layer) => layer.length));
+  const rowWidth = widest * boxWidth + (widest - 1) * columnGap;
+  const where = new Map();
+  layers.forEach((layer, depth) => {
+    const left = margin + (rowWidth - (layer.length * boxWidth + (layer.length - 1) * columnGap)) / 2;
+    layer.forEach((node, index) => where.set(node.id, { x: left + index * (boxWidth + columnGap), y: margin + depth * (boxHeight + rowGap), depth }));
+  });
+  const width = margin * 2 + rowWidth + loopRoom, height = margin * 2 + layers.length * boxHeight + (layers.length - 1) * rowGap;
+  const onTrace = (edge) => model.trace?.some((n) => n.parent.id === edge.from && n.id === edge.to && n.via === edge.via);
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif, system-ui, sans-serif">
+    <defs>
+      <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker>
+      <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f85149"/></marker>
+    </defs>`;
+  const labels = [];
+  let tokenPath = null;
+  model.edges.forEach((edge) => {
+    const from = where.get(edge.from), to = where.get(edge.to), red = onTrace(edge);
+    if (Math.max(from.depth, to.depth) > visibleDepth) return;
+    let path, labelX, labelY;
+    if (to.depth > from.depth) {
+      const startX = from.x + boxWidth / 2, startY = from.y + boxHeight, endX = to.x + boxWidth / 2, endY = to.y;
+      path = `M${startX},${startY} C${startX},${startY + 40} ${endX},${endY - 40} ${endX},${endY}`;
+      labelX = (startX + endX) / 2; labelY = (startY + endY) / 2;
+    } else {  // same row or back up: loop out to the right side
+      const startX = from.x + boxWidth, startY = from.y + boxHeight / 2, endX = to.x + boxWidth, endY = to.y + boxHeight / 2;
+      path = `M${startX},${startY} C${startX + 70},${startY} ${endX + 70},${endY} ${endX},${endY}`;
+      labelX = Math.max(startX, endX) + 52; labelY = (startY + endY) / 2;
+    }
+    svg += `<path d="${path}" fill="none" stroke="${red ? "#f85149" : "#8b949e"}" stroke-width="${red ? 3 : 1.6}" marker-end="url(#${red ? "arrowRed" : "arrowGrey"})"/>`;
+    if (token?.via === edge.via && stateKey(model.nodes[edge.from].s) === token.from
+        && stateKey(model.nodes[edge.to].s) === token.to) tokenPath = path;
+    labels.push(`<text x="${labelX}" y="${labelY}" text-anchor="middle" font-size="14" fill="${red ? "#ff7b72" : "#c9d1d9"}" stroke="#161b22" stroke-width="5" paint-order="stroke">${shortStepName[edge.via] ?? edge.via}</text>`);
+  });
+  svg += labels.join("");
+  model.nodes.forEach((node) => {
+    const { x, y, depth } = where.get(node.id);
+    if (depth > visibleDepth) return;
+    const broken = !invariant(node.s), current = stateKey(node.s) === currentKey;
+    const flashing = broken && depth === visibleDepth;
+    const stroke = current ? "#58a6ff" : broken ? "#f85149" : "#3d444d";
+    svg += `<g${flashing ? ' class="violation-flash"' : ""}><rect x="${x}" y="${y}" width="${boxWidth}" height="${boxHeight}" rx="10" fill="${broken ? "#2d1517" : "#0d1117"}" stroke="${stroke}" stroke-width="${current ? 4 : 2}"/>
+      <text x="${x + 14}" y="${y + 24}" font-size="16" font-weight="700" fill="#f0f6fc">S${node.id} · ${node.s.phase}${node.id === 0 ? " (start)" : ""}</text>
+      <text x="${x + 14}" y="${y + 46}" font-size="14" fill="${broken ? "#ff7b72" : "#c9d1d9"}" font-family="ui-monospace, monospace">refunded ${node.s.refunded}  inflight ${node.s.inflight}</text>
+      <text x="${x + 14}" y="${y + 64}" font-size="14" fill="#9da7b3" font-family="ui-monospace, monospace">sent ${node.s.sent}  acknowledged ${node.s.acknowledged}</text></g>`;
+  });
+  if (tokenPath) {
+    svg += `<circle r="10" fill="#58a6ff" stroke="#f0f6fc" stroke-width="2"><animateMotion dur="${0.8 / animationSpeed()}s" path="${tokenPath}" fill="freeze"/></circle>`;
+  }
+  $("ssMachine").innerHTML = svg + "</svg>";
+  $("ssNodeCount").textContent = model.nodes.length;
+}
+
+// Grid of 2 orders: cell (row i, column j) = order 1 in state Si and order 2 in state Sj.
+let pairModel, pairOutgoing, pairPosition, pairVisited, pairLog, pairTimer;
+function pairAxis(text, tip) {
+  const el = document.createElement("div"); el.className = "ss-axis"; el.textContent = text; el.title = tip; return el;
+}
+function drawPairGrid() {
+  const nodes = pairModel.nodes, size = nodes.length, grid = $("pairGrid");
+  grid.style.gridTemplateColumns = `auto repeat(${size}, 40px)`;
+  grid.replaceChildren(document.createElement("div"));
+  nodes.forEach((node) => grid.append(pairAxis(`S${node.id}`, `order 2 in S${node.id}: ${describeState(node.s)}`)));
+  nodes.forEach((rowNode, i) => {
+    grid.append(pairAxis(`S${i}`, `order 1 in S${i}: ${describeState(rowNode.s)}`));
+    nodes.forEach((columnNode, j) => {
+      const cell = document.createElement("div");
+      const broken = !invariant(rowNode.s) || !invariant(columnNode.s);
+      cell.className = "ss-cell" + (broken ? " ss-bad" : "") + (pairVisited.has(`${i},${j}`) ? " ss-visited" : "")
+        + (pairPosition[0] === i && pairPosition[1] === j ? " ss-head" : "");
+      cell.title = `order 1 in S${i}: ${describeState(rowNode.s)}\norder 2 in S${j}: ${describeState(columnNode.s)}`;
+      grid.append(cell);
+    });
+  });
+  $("pairInfo").textContent = `${size} x ${size} = ${size * size} cells, one per combination of states. A trace is a path through them: one order moves per step. Complete traces: ${countTraces(2, pairOutgoing)}. Visited so far: ${pairVisited.size} cells in ${pairLog.length} steps.`;
+  $("pairLog").textContent = pairLog.slice(-5).join("\n");
+}
+function randomPairStep() {
+  const steps = [];
+  pairPosition.forEach((nodeId, order) => pairOutgoing[nodeId].forEach((edge) => steps.push({ order, edge })));
+  if (!steps.length) { clearInterval(pairTimer); return false; }
+  const { order, edge } = steps[Math.floor(Math.random() * steps.length)];
+  pairPosition = pairPosition.with(order, edge.to);
+  pairVisited.add(pairPosition.join(","));
+  pairLog.push(`order ${order + 1}: ${edge.via}  -> (S${pairPosition[0]}, S${pairPosition[1]})`);
+  drawPairGrid();
+  return true;
+}
+function resetPairGrid() {
+  clearInterval(pairTimer);
+  pairPosition = [0, 0]; pairVisited = new Set(["0,0"]); pairLog = [];
+  drawPairGrid();
+}
+
+// Grid of 4 orders: row = (order 1, order 2) state pair, column = (order 3, order 4) state pair.
+function drawBigGrid() {
+  const nodes = pairModel.nodes, size = nodes.length, side = size * size;
+  const cell = Math.max(2, Math.floor(480 / side)), canvas = $("bigGrid"), context = canvas.getContext("2d");
+  canvas.width = canvas.height = side * cell;
+  canvas.style.maxWidth = "100%"; canvas.style.height = "auto";
+  context.fillStyle = "#0d1117"; context.fillRect(0, 0, canvas.width, canvas.height);
+  const bad = nodes.map((node) => !invariant(node.s));
+  for (let row = 0; row < side; row++) for (let column = 0; column < side; column++) {
+    const broken = bad[Math.floor(row / size)] || bad[row % size] || bad[Math.floor(column / size)] || bad[column % size];
+    context.fillStyle = broken ? "#7d2a2e" : "#2b3340";
+    context.fillRect(column * cell, row * cell, cell > 3 ? cell - 1 : cell, cell > 3 ? cell - 1 : cell);
+  }
+  context.strokeStyle = "#58a6ff"; context.globalAlpha = 0.5;
+  for (let line = 0; line <= side; line += size) {
+    context.beginPath(); context.moveTo(line * cell, 0); context.lineTo(line * cell, canvas.height); context.stroke();
+    context.beginPath(); context.moveTo(0, line * cell); context.lineTo(canvas.width, line * cell); context.stroke();
+  }
+  context.globalAlpha = 1;
+  const cells = size ** 4;
+  $("ssBigCount").textContent = cells.toLocaleString();
+  $("bigInfo").textContent = `4 orders: ${size} x ${size} x ${size} x ${size} = ${cells.toLocaleString()} cells. Rows: orders 1 and 2. Columns: orders 3 and 4. Complete traces (paths through the cells): ${countTraces(4, pairOutgoing).toLocaleString()}. A checker visits each cell once. Tests walk the paths.`
+    + ($("vocabFix").checked ? " Stress case, up to 3 retries per order: 65,536 cells and about 1.25 x 10^17 traces." : "");
+}
+function renderGrids() {
+  pairModel = explore($("vocabFix").checked); pairOutgoing = outgoingEdges(pairModel);
+  resetPairGrid(); drawBigGrid();
+}
+$("pairStep").addEventListener("click", randomPairStep);
+$("pairReset").addEventListener("click", resetPairGrid);
+$("pairRun").addEventListener("click", () => { clearInterval(pairTimer); pairTimer = setInterval(randomPairStep, 350); });
+$("vocabFix").addEventListener("change", () => { stopAnimation("machine"); renderWalk(); renderGrids(); });
+
+// Highlight the section in view: left nav, and the level card in the right rail
+const sectionIds = ["product", "gridIntro", "level1", "level2", "level3", "level4", "vocab", "statespace", "level5", "localDemo"];
+function markActiveSection() {
+  let active = sectionIds[0];
+  for (const id of sectionIds) if ($(id).getBoundingClientRect().top < 160) active = id;
+  document.querySelectorAll("#pageNav a").forEach((link) => link.classList.toggle("active", link.dataset.target === active));
+  document.querySelectorAll(".rail-card").forEach((card) => card.classList.toggle("active", "level" + card.dataset.level === active));
+}
+window.addEventListener("scroll", markActiveSection, { passive: true });
+markActiveSection();
+
+// How to read the grid: all 256 squares, colored by the rule
+function introAxis(value) {
+  const el = document.createElement("div"); el.className = "vl-axis text-center"; el.textContent = value; return el;
+}
+function buildIntroGrid() {
+  const grid = $("introGrid");
+  grid.replaceChildren(document.createElement("div"));
+  for (let amount = 0; amount < N; amount++) grid.append(introAxis(amount));
+  for (let balance = 0; balance < N; balance++) {
+    grid.append(introAxis(balance));
+    for (let amount = 0; amount < N; amount++) {
+      const cell = document.createElement("div");
+      cell.dataset.balance = balance; cell.dataset.amount = amount;
+      grid.append(cell);
+    }
+  }
+}
+function renderIntroGrid(visibleRows = N) {
+  const withdraw = $("introFix").checked ? withdrawFixed : withdrawBuggy;
+  let failing = 0;
+  $("introGrid").querySelectorAll("[data-balance]").forEach((cell) => {
+    const balance = +cell.dataset.balance, amount = +cell.dataset.amount, fails = breaksRule(withdraw, balance, amount);
+    const diagonal = balance === amount ? " diag" : "";
+    if (balance >= visibleRows) { cell.className = "vl-cell" + diagonal; return; }
+    if (fails) failing++;
+    cell.className = "vl-cell " + (fails ? "fail" : "ok") + diagonal;
+  });
+  $("introSummary").innerHTML = visibleRows < N ? ""
+    : failing
+    ? `<b>${failing} of ${N * N} squares fail.</b> They are exactly the dashed diagonal: every call where amount equals balance.`
+    : `<b>0 of ${N * N} squares fail.</b> The fix covers the diagonal.`;
+}
+$("introGrid").addEventListener("pointerover", (event) => {
+  const cell = event.target.closest("[data-balance]"); if (!cell) return;
+  const withdraw = $("introFix").checked ? withdrawFixed : withdrawBuggy, balance = +cell.dataset.balance, amount = +cell.dataset.amount;
+  let actual; try { actual = String(withdraw(balance, amount)); } catch { actual = "throws InsufficientFunds"; }
+  const expected = amount <= balance ? String(balance - amount) : "throws InsufficientFunds", fails = breaksRule(withdraw, balance, amount);
+  $("introReadout").innerHTML = `<div>${withdraw.name}(${balance}, ${amount})</div><div>result: ${actual}</div><div>expected: ${expected}</div>`
+    + `<div class="mt-1 font-bold" style="color:${fails ? "var(--color-error)" : "var(--color-success)"}">${fails ? "FAIL" : "pass"}</div>`;
+});
+function setWalletFixed(isFixed) {
+  stopAnimation("grid");
+  $("introFix").checked = $("productFix").checked = isFixed;
+  showWithdrawCode(isFixed);
+  renderIntroGrid();
+}
+function playIntroGrid() {
+  renderIntroGrid(0);
+  playSteps("grid", N - 1, 5,
+    (row) => renderIntroGrid(row + 1),
+    () => renderIntroGrid());
+}
+for (const toggle of [$("introFix"), $("productFix")]) {
+  toggle.addEventListener("change",
+    (event) => setWalletFixed(event.target.checked));
+}
+$("playIntro").addEventListener("click", playIntroGrid);
+buildIntroGrid(); renderIntroGrid();
+renderWalk(); renderGrids();
+
+window.addEventListener("load", () => Object.values(runs).forEach(r => r()));
+</script>
+
+<script>
+// Copy buttons for the "Local demo commands" section. Falls back to execCommand when the clipboard API is blocked.
+document.querySelectorAll("#localDemo .cmd-copy").forEach((btn) => btn.addEventListener("click", async () => {
+  const text = btn.previousElementSibling.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  btn.textContent = "Copied"; btn.classList.add("copied");
+  setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1200);
+}));
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.15.0/dist/mermaid.esm.min.mjs";
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const paint = document.createElement("canvas").getContext("2d");
+  function pageIsDark() {
+    paint.clearRect(0, 0, 1, 1); paint.fillStyle = "#000";
+    paint.fillStyle = getComputedStyle(document.body).backgroundColor; paint.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data;
+    return a > 0 ? (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.5 : darkQuery.matches;
+  }
+  let n = 0;
+  window.drawMermaid = async (el, src) => {
+    mermaid.initialize({ startOnLoad: false, theme: pageIsDark() ? "dark" : "default", securityLevel: "strict" });
+    try { el.innerHTML = (await mermaid.render("m" + ++n, src)).svg; }
+    catch (e) { console.error("Mermaid render failed:", e); el.textContent = "Diagram failed to render."; }
+  };
+</script>
+</body>
+</html>
