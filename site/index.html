@@ -85,11 +85,24 @@
   #introGrid .vl-cell { width: 22px; height: 22px; }
   #introGrid .vl-axis { font-size: 10px; align-self: center; }
   .ss-grid { display: grid; gap: 3px; width: max-content; align-items: center; }
-  .ss-cell { width: 40px; height: 40px; border-radius: 5px; background: #2b3340; }
-  .ss-cell.ss-bad { background: #7d2a2e; }
-  .ss-cell.ss-visited { background: #1f6f3a; }
+  :root { --ss-base: #2b3340; --ss-bad: #7d2a2e; --ss-visited: #1f6f3a; }  /* the 4-orders canvas reads these too */
+  .ss-cell { width: 40px; height: 40px; border-radius: 5px; background: var(--ss-base); }
+  .ss-cell.ss-bad { background: var(--ss-bad); }
+  .ss-cell.ss-visited { background: var(--ss-visited); }
   .ss-cell.ss-head { box-shadow: 0 0 0 3px var(--color-primary); }
   .ss-axis { font-size: 11px; color: #9da7b3; text-align: center; cursor: default; }
+  /* Axis titles and legend around every grid */
+  .vl-framed { max-width: 100%; }
+  .vl-frame { display: grid; grid-template-columns: auto auto; column-gap: 6px; row-gap: 3px; width: max-content; }
+  .vl-xtitle { grid-area: 1 / 2; padding-left: var(--x-pad, 0); }
+  .vl-ytitle { grid-area: 2 / 1; align-self: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: var(--y-pad, 0); }
+  .vl-ylabel { writing-mode: vertical-rl; }
+  .vl-frame > :last-child { grid-area: 2 / 2; }
+  /* width 0 + min-width 100%: the legend wraps inside the grid's width instead of widening its column */
+  .vl-legend { display: flex; flex-wrap: wrap; gap: .6rem 1rem; width: 0; min-width: 100%; margin-top: .75rem; font-size: 12px; color: #9da7b3; }
+  .vl-legend-item { display: inline-flex; align-items: center; gap: .4rem; }
+  .vl-legend .vl-cell, .vl-legend .ss-cell { flex: none; width: 18px; height: 18px; }
+  .vl-line { flex: none; width: 18px; height: 2px; background: var(--color-primary); opacity: .5; }
   #ssMachine svg { max-width: 100%; height: auto; }
   summary { list-style-position: inside; }
   details.more { font-size: 14px; color: #9da7b3; }
@@ -186,19 +199,10 @@
         <button id="playIntro" class="btn btn-sm">Play</button>
       </div>
       <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
-        <div>
-          <div id="introGrid"></div>
-          <div class="vl-axis mt-1">top: amount, left: balance</div>
-        </div>
+        <div><div id="introGrid"></div></div>
         <div class="space-y-3">
           <div id="introReadout" class="rounded-lg border border-base-300 bg-base-100 p-4 font-mono text-sm min-h-24">Hover a square to see the call and its result.</div>
           <p id="introSummary"></p>
-          <div class="flex flex-wrap gap-5 items-center text-sm">
-            <span class="flex items-center gap-2"><span class="vl-cell ok"></span>checked, passes</span>
-            <span class="flex items-center gap-2"><span class="vl-cell fail"></span>checked, <b>FAILS</b></span>
-            <span class="flex items-center gap-2"><span class="vl-cell first fail"></span>first failing case</span>
-            <span class="flex items-center gap-2"><span class="vl-cell"></span>never checked</span>
-          </div>
           <details class="more"><summary>Why is every square colored here?</summary><p>This page can afford to check all 256. Real code has billions of squares. In levels 1 to 4 most squares stay dark: never checked.</p></details>
         </div>
       </div>
@@ -220,7 +224,7 @@
         <span class="text-sm opacity-75">Click squares to add or remove your own test inputs. Try a dashed one.</span>
       </div>
       <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
-        <div><div class="vl-grid vl-clickable" id="g1"></div><div class="vl-axis mt-1">amount → (balance ↓)</div></div>
+        <div><div class="vl-grid vl-clickable" id="g1"></div></div>
         <div class="space-y-3">
           <div class="mockup-code w-full"><pre><code id="src1"></code></pre></div>
           <div id="r1"></div>
@@ -246,7 +250,7 @@
         <button id="play2" class="btn btn-sm">Play</button>
       </div>
       <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
-        <div><div class="vl-grid" id="g2"></div><div class="vl-axis mt-1">amount → (balance ↓). Values go 0 to 999,999. One square = a range of 62,500.</div></div>
+        <div><div class="vl-grid" id="g2"></div><div class="vl-axis mt-1">Values go 0 to 999,999. One square = a range of 62,500.</div></div>
         <div class="space-y-3">
           <div class="mockup-code w-full"><pre><code id="src2"></code></pre></div>
           <div id="r2"></div>
@@ -272,7 +276,7 @@
         <button id="play3" class="btn btn-sm">Play</button>
       </div>
       <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
-        <div><div class="vl-grid" id="g3"></div><div class="vl-axis mt-1">amount → (balance ↓). Grey = outside the bound.</div></div>
+        <div><div class="vl-grid" id="g3"></div></div>
         <div class="space-y-3">
           <div class="mockup-code w-full"><pre><code id="src3"></code></pre></div>
           <div id="r3"></div>
@@ -297,7 +301,7 @@
         <button id="play4" class="btn btn-sm">Play</button>
       </div>
       <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
-        <div><div class="vl-grid" id="g4"></div><div class="vl-axis mt-1">amount → (balance ↓). The pattern continues forever.</div></div>
+        <div><div class="vl-grid" id="g4"></div><div class="vl-axis mt-1">The pattern continues forever.</div></div>
         <div class="space-y-3">
           <div class="mockup-code w-full"><pre><code id="src4"></code></pre></div>
           <div id="r4"></div>
@@ -356,7 +360,7 @@
             <button id="pairReset" class="btn btn-ghost btn-sm">Reset</button>
           </div>
           <div class="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] items-start">
-            <div><div id="pairGrid" class="ss-grid"></div><div class="vl-axis mt-1">rows: state of order 1. columns: state of order 2.</div></div>
+            <div><div id="pairGrid" class="ss-grid"></div></div>
             <div class="space-y-2"><p id="pairInfo"></p><p id="pairLog" class="font-mono text-sm opacity-80 whitespace-pre-line"></p></div>
           </div>
         </div>
@@ -928,6 +932,44 @@ async function run5() {
   }
 }
 
+// Axis titles and legend on every grid. Legend swatches use the same CSS classes
+// as the squares, so a legend cannot drift from the grid it explains.
+const square = {
+  ok: ["vl-cell ok", "call is correct"],
+  fail: ["vl-cell fail", "call breaks the rule (a bug)"],
+  first: ["vl-cell first fail", "first failing call"],
+  diag: ["vl-cell diag", "amount equals balance"],
+};
+function frameGrid(id, across, down, legend, { x = 0, y = 0 } = {}) {
+  const grid = $(id), frame = document.createElement("div");
+  frame.className = "vl-framed";
+  grid.replaceWith(frame);
+  frame.innerHTML = `<div class="vl-frame" style="--x-pad:${x}px;--y-pad:${y}px">
+      <div class="vl-axis vl-xtitle">${across} →</div>
+      <div class="vl-axis vl-ytitle"><span class="vl-ylabel">${down}</span><span>↓</span></div></div>
+    <div class="vl-legend">${legend.map(([cls, text]) =>
+      `<span class="vl-legend-item"><span class="${cls}"></span>${text}</span>`).join("")}</div>`;
+  frame.firstElementChild.append(grid);
+}
+// x, y = offsets that line the titles up with the first column and row of squares
+frameGrid("introGrid", "amount", "balance",
+  [square.ok, square.fail, square.diag, ["vl-cell", "not checked yet"]], { x: 26, y: 17 });
+frameGrid("g1", "amount", "balance",
+  [square.ok, square.fail, ["vl-cell ok pick", "your test input"], square.diag, ["vl-cell", "not tested"]]);
+frameGrid("g2", "amount", "balance",
+  [["vl-cell ok", "tried calls here are correct"], ["vl-cell fail", "a tried call breaks the rule"], square.first,
+   ["vl-cell diag", "same range: amount may equal balance"], ["vl-cell", "no random call landed here"]]);
+frameGrid("g3", "amount", "balance",
+  [square.ok, square.fail, square.first, square.diag, ["vl-cell", "outside the bound"]]);
+frameGrid("g4", "amount", "balance",
+  [square.ok, square.fail, square.first, square.diag, ["vl-cell", "not covered yet"]]);
+frameGrid("pairGrid", "order 2 state", "order 1 state",
+  [["ss-cell", "one combined state"], ["ss-cell ss-bad", "double refund: rule broken"],
+   ["ss-cell ss-visited", "visited by the walk"], ["ss-cell ss-visited ss-head", "walk is here now"]], { x: 18, y: 20 });
+frameGrid("bigGrid", "orders 3-4 state", "orders 1-2 state",
+  [["ss-cell", "one combined state"], ["ss-cell ss-bad", "an order has a double refund"],
+   ["vl-line", "blue line: order 1/3 state changes"]]);
+
 // Wire up
 [1, 2, 3, 4].forEach(makeGrid);
 $("g1").addEventListener("click", (e) => {
@@ -1140,12 +1182,14 @@ function drawBigGrid() {
   canvas.style.maxWidth = "100%"; canvas.style.height = "auto";
   context.fillStyle = "#0d1117"; context.fillRect(0, 0, canvas.width, canvas.height);
   const bad = nodes.map((node) => !noOverRefund(node.s));
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const badColor = css("--ss-bad"), baseColor = css("--ss-base");  // same colors as the legend swatches
   for (let row = 0; row < side; row++) for (let column = 0; column < side; column++) {
     const broken = bad[Math.floor(row / size)] || bad[row % size] || bad[Math.floor(column / size)] || bad[column % size];
-    context.fillStyle = broken ? "#7d2a2e" : "#2b3340";
+    context.fillStyle = broken ? badColor : baseColor;
     context.fillRect(column * cell, row * cell, cell > 3 ? cell - 1 : cell, cell > 3 ? cell - 1 : cell);
   }
-  context.strokeStyle = "#58a6ff"; context.globalAlpha = 0.5;
+  context.strokeStyle = css("--color-primary"); context.globalAlpha = 0.5;
   for (let line = 0; line <= side; line += size) {
     context.beginPath(); context.moveTo(line * cell, 0); context.lineTo(line * cell, canvas.height); context.stroke();
     context.beginPath(); context.moveTo(0, line * cell); context.lineTo(canvas.width, line * cell); context.stroke();
