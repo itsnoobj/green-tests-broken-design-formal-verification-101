@@ -23,11 +23,11 @@ Check `pure val idempotencyKey = true` in `shopfront/specs/refunds/refund_n.qnt`
    ```
 2. Walk traces, realistic size: 4 orders, 1 retry each. 79 million traces, 10 s budget, about 2% done, rest needs about 7 minutes:
    ```
-   python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --budget 10
+   python3 scripts/explore_refund_traces.py --orders-at-once 4 --requests-per-order 2 --run-seconds 10
    ```
 3. Walk traces, stress size: 4 orders, 3 retries each. About 1.25 x 10^17 traces, estimate tens of thousands of years:
    ```
-   python3 scripts/explore_refund_traces.py --orders 4 --sends 4 --budget 10
+   python3 scripts/explore_refund_traces.py --orders-at-once 4 --requests-per-order 4 --run-seconds 10
    ```
 4. Quint covers every state. From `shopfront/specs/refunds/` with the Java `export` above:
    ```
@@ -38,7 +38,7 @@ Check `pure val idempotencyKey = true` in `shopfront/specs/refunds/refund_n.qnt`
    The readable 4-step trace comes from the single-order spec `shopfront/specs/refunds/refund.qnt`. The 4-order trace is long.
 6. Optional: the same bug through the local handler, which stops at the 4-step trace:
    ```
-   python3 scripts/explore_refund_traces.py --orders 3 --sends 2 --bug
+   python3 scripts/explore_refund_traces.py --orders-at-once 3 --requests-per-order 2 --no-idempotency-key
    ```
 
 Set `idempotencyKey` back to `true` after the demo.
@@ -56,7 +56,7 @@ One order has 7 states with up to 2 sends, 11 with 3 sends, 16 with 4 sends. N o
 | 4 | 2 | 2,401 | 79,316,664 |
 | 4 | 4 | 65,536 | 125,307,761,175,303,720 |
 
-`python3 scripts/explore_refund_traces.py --orders N --sends S --count-only` prints the last two columns. TLC prints the states column and the two agree.
+`python3 scripts/explore_refund_traces.py --orders-at-once N --requests-per-order S --count-only` prints the last two columns. TLC prints the states column and the two agree.
 
 ## Notes
 

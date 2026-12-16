@@ -92,7 +92,7 @@ def traces(n):
 print(traces(4))  # 79316664
 ```
 
-`python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --count-only` prints the same number, counted from the real handler's steps.
+`python3 scripts/explore_refund_traces.py --orders-at-once 4 --requests-per-order 2 --count-only` prints the same number, counted from the real handler's steps.
 
 Not counted:
 

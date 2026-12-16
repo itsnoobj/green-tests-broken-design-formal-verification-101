@@ -2,9 +2,9 @@
 
 Shows why enumerating traces does not scale: the count explodes, the state count does not.
 Run from shopfront/:
-  python3 scripts/explore_refund_traces.py --orders 4 --sends 4 --budget 10
-  python3 scripts/explore_refund_traces.py --orders 3 --sends 2 --budget 60 --bug     # finds the double refund
-  python3 scripts/explore_refund_traces.py --orders 4 --sends 4 --count-only          # states + traces, no enumeration
+  python3 scripts/explore_refund_traces.py --orders-at-once 4 --requests-per-order 4 --run-seconds 10
+  python3 scripts/explore_refund_traces.py --orders-at-once 3 --requests-per-order 2 --no-idempotency-key     # finds the double refund
+  python3 scripts/explore_refund_traces.py --orders-at-once 4 --requests-per-order 4 --count-only          # states + traces, no enumeration
 """
 
 import argparse
@@ -121,53 +121,54 @@ def walk_traces(
 
 def describe_run(args: argparse.Namespace) -> str:
     """One line that restates the settings in words."""
-    orders = f"{args.orders} order{'s' if args.orders != 1 else ''} at once"
-    retries = args.sends - 1
+    orders = f"{args.orders_at_once} order{'s' if args.orders_at_once != 1 else ''} at once"
+    retries = args.requests_per_order - 1
     retry_text = (
         "no retry" if retries == 0 else f"{retries} retr{'y' if retries == 1 else 'ies'}"
     )
     what = (
         "counting only, walking nothing"
         if args.count_only
-        else f"walking traces for {args.budget:g} s"
+        else f"walking traces for {args.run_seconds:g} s"
     )
-    key = "; no idempotency key" if args.bug else ""
-    return f"{orders}, each may send up to {args.sends} request{'s' if args.sends != 1 else ''} ({retry_text}){key}; {what}"
+    key = "; no idempotency key" if args.no_idempotency_key else ""
+    return f"{orders}, each may send up to {args.requests_per_order} request{'s' if args.requests_per_order != 1 else ''} ({retry_text}){key}; {what}"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,  # so the old `--orders` does not match `--orders-at-once`
         description=(
             "Count the states and traces of the refund flow for several orders refunding at the same time, "
             "then walk the traces one by one through the real handler for a limited time."
         ),
         epilog=(
             "examples:\n"
-            "  %(prog)s --orders 4 --sends 2 --budget 10   walk 4 orders with one retry each for 10 s\n"
-            "  %(prog)s --orders 3 --sends 2 --bug         find the double refund and print its steps"
+            "  %(prog)s --orders-at-once 4 --requests-per-order 2 --run-seconds 10   walk 4 orders with one retry each for 10 s\n"
+            "  %(prog)s --orders-at-once 3 --requests-per-order 2 --no-idempotency-key   find the double refund and print its steps"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
-        "--orders",
+        "--orders-at-once",
         type=int,
         default=3,
         help="orders refunding at the same time (each one is an independent refund flow) (default: %(default)s)",
     )
     parser.add_argument(
-        "--sends",
+        "--requests-per-order",
         type=int,
         default=3,
-        help="max provider requests per order: 1 = no retry, 2 = one retry, 4 = three retries (default: %(default)s)",
+        help="max provider requests one order may send; 1 = no retry, 2 = one retry, 4 = three retries (default: %(default)s)",
     )
     parser.add_argument(
-        "--budget",
+        "--run-seconds",
         type=float,
         default=10,
-        help="seconds to spend walking traces one by one; then the script stops and prints how long the rest would take (default: %(default)s)",
+        help="seconds to walk traces one by one, then stop and print how long the rest would take (default: %(default)s)",
     )
     parser.add_argument(
-        "--bug",
+        "--no-idempotency-key",
         action="store_true",
         help="run without the idempotency key; stop at the first double refund and print the steps",
     )
@@ -177,18 +178,18 @@ def main() -> None:
         help="only count states and traces with arithmetic, walk nothing",
     )
     args = parser.parse_args()
-    idempotency_key = not args.bug
+    idempotency_key = not args.no_idempotency_key
 
     print(describe_run(args))
-    states, total = count_states_and_traces(args.orders, args.sends, idempotency_key)
-    print(f"orders={args.orders} sends<={args.sends} idempotency_key={idempotency_key}")
+    states, total = count_states_and_traces(args.orders_at_once, args.requests_per_order, idempotency_key)
+    print(f"orders={args.orders_at_once} sends<={args.requests_per_order} idempotency_key={idempotency_key}")
     print(f"  distinct states : {states:>22,}")
     print(f"  complete traces : {total:>22,}")
     if not args.count_only:
         print(
-            f"\nWalking traces through the real handler ({args.budget:.0f}s budget):"
+            f"\nWalking traces through the real handler ({args.run_seconds:.0f}s budget):"
         )
-        walk_traces(args.orders, args.sends, idempotency_key, args.budget, total)
+        walk_traces(args.orders_at_once, args.requests_per_order, idempotency_key, args.run_seconds, total)
 
 
 if __name__ == "__main__":
