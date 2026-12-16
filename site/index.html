@@ -126,6 +126,15 @@
   .cmd-note b { color: #e6edf3; font-weight: 600; }
   .skip-badge { display: inline-block; background: #d29922; color: #1e1e1e; font-size: 11px; font-weight: 700; letter-spacing: .03em; border-radius: 4px; padding: 0 .4rem; margin-right: .3rem; }
   .cmd-group h3 { font-weight: 600; color: #f0f6fc; }
+  /* Level 5 vocabulary cards and variable cards */
+  .vc-card { border: 1px solid #30363d; border-radius: 10px; background: var(--color-base-100); padding: .8rem; display: flex; flex-direction: column; gap: .15rem; }
+  .vc-emoji { font-size: 2rem; line-height: 1.1; }
+  .vc-title { font-weight: 700; color: #f0f6fc; }
+  .vc-def { font-size: 14px; }
+  .vc-ex { font-size: 12px; color: #9da7b3; font-family: ui-monospace, monospace; margin-top: auto; padding-top: .35rem; }
+  .var-card.changed .var-value { animation: var-pulse 1.2s ease-out; }
+  @keyframes var-pulse { from { background: color-mix(in oklab, var(--color-primary) 55%, transparent); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .var-card.changed .var-value { animation: none; } }
 </style>
 </head>
 <body class="bg-base-100 text-base-content">
@@ -316,13 +325,13 @@
   <section class="card card-border bg-base-200" id="vocab">
     <div class="card-body space-y-4">
       <h2 class="card-title text-2xl">Level 5 starts here: what is a state?</h2>
-      <p class="opacity-80">Levels 1 to 4 found a bug inside one line of code. The level 5 bug is in no single line. It appears only when steps happen in a certain order, so it has nothing to do with <code>&lt;</code> versus <code>&lt;=</code>. First, what a state is.</p>
-      <ul class="space-y-1">
-        <li><b>State:</b> one snapshot of the whole system, the value of every variable at one moment.</li>
-        <li><b>Step:</b> one thing that can happen next (click, retry, provider replies).</li>
-        <li><b>Trace:</b> the list of steps taken so far. Many traces can end in the same state.</li>
-        <li><b>State space:</b> every state that can ever be reached.</li>
-      </ul>
+      <p class="opacity-80">Levels 1 to 4 found a bug inside one line. The level 5 bug is in no single line: it appears only when steps happen in a certain order.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="vc-card"><div class="vc-emoji" aria-hidden="true">📸</div><div class="vc-title">State</div><div class="vc-def">one snapshot of every variable</div><div class="vc-ex">e.g. refunded 100, inflight 1</div></div>
+        <div class="vc-card"><div class="vc-emoji" aria-hidden="true">👣</div><div class="vc-title">Step</div><div class="vc-def">one thing that can happen next</div><div class="vc-ex">e.g. click, retry, provider replies</div></div>
+        <div class="vc-card"><div class="vc-emoji" aria-hidden="true">🧵</div><div class="vc-title">Trace</div><div class="vc-def">the list of steps taken so far</div><div class="vc-ex">e.g. many traces, same state</div></div>
+        <div class="vc-card"><div class="vc-emoji" aria-hidden="true">🗺️</div><div class="vc-title">State space</div><div class="vc-def">every state that can ever be reached</div><div class="vc-ex">e.g. the whole map</div></div>
+      </div>
       <div class="flex flex-wrap items-center gap-4">
         <label class="label cursor-pointer gap-2"><input id="vocabFix" type="checkbox" class="toggle toggle-success"><span>Fixed design: idempotency key</span></label>
         <button id="vocabNext" class="btn btn-primary btn-sm">Next step</button>
@@ -993,6 +1002,8 @@ $("runs2").addEventListener("change", run2);
 const refundStart = { phase: "idle", refunded: 0, inflight: 0, sent: 0, acknowledged: false };
 const walkedSteps = ["click Refund", "timeout, retry", "provider lands a request", "provider lands a request"];
 const stateFields = ["phase", "refunded", "inflight", "sent", "acknowledged"];
+const stepEmoji = { "click Refund": "🖱️", "timeout, retry": "⏱️", "provider lands a request": "💸" };
+const fieldEmoji = { phase: "🔄", refunded: "💰", inflight: "✈️", sent: "📤", acknowledged: "✅" };
 let walkIndex = 0;
 function walkStates(fixed) {
   const states = [{ via: "start", s: refundStart }];
@@ -1008,12 +1019,13 @@ function renderWalk(showToken = false) {
     ? { from: stateKey(previous.s), to: stateKey(current.s), via: current.via }
     : null;
   $("vocabSteps").innerHTML = states.map((x, i) =>
-    `<span class="badge ${i === walkIndex ? "badge-primary" : i < walkIndex ? "badge-neutral" : "badge-ghost"}">${i === 0 ? "start" : i + ". " + x.via}</span>`
+    `<span class="badge ${i === walkIndex ? "badge-primary" : i < walkIndex ? "badge-neutral" : "badge-ghost"}">${i === 0 ? "🏁 start" : i + ". " + (stepEmoji[x.via] ?? "") + " " + x.via}</span>`
   ).join(" → ");
   $("vocabState").innerHTML = stateFields.map((field) => {
     const changed = previous && previous.s[field] !== current.s[field];
-    return `<div class="rounded-lg border ${changed ? "border-primary" : "border-base-300"} bg-base-100 p-3">
-      <div class="text-xs opacity-70">${field}</div><div class="font-mono text-xl">${current.s[field]}</div></div>`;
+    const double = field === "refunded" && current.s.refunded > 100;
+    return `<div class="var-card rounded-lg border ${double ? "border-error" : changed ? "border-primary" : "border-base-300"} bg-base-100 p-3${changed ? " changed" : ""}">
+      <div class="text-xs opacity-70">${fieldEmoji[field]} ${field}</div><div class="var-value font-mono text-xl rounded">${current.s[field]}</div>${double ? '<span class="badge badge-error badge-sm mt-1">🚨 double refund</span>' : ""}</div>`;
   }).join("");
   $("vocabRule").innerHTML = noOverRefund(current.s)
     ? `<div class="alert alert-success"><div><b>Rule holds:</b> refunded (${current.s.refunded}) &lt;= paid (100)</div></div>`
