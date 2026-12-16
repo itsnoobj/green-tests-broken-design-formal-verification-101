@@ -58,7 +58,7 @@
   .line { display: block; position: relative; padding-left: 3.4em; min-height: 1.7em; }
   .line::before { counter-increment: line; content: counter(line); position: absolute; left: 0; width: 2.4em;
                   text-align: right; color: #6e7681; user-select: none; }
-  /* Folded region inside a code panel (rule.js) */
+  /* Folded region inside a code panel (all lesson code) */
   details.fold > summary { list-style: none; cursor: pointer; padding: 0 .6em 0 1.6em; position: relative; min-height: 1.7em; }
   details.fold > summary::-webkit-details-marker { display: none; }
   details.fold > summary::before { content: "\25B8"; position: absolute; left: .5em; color: #c5c5c5; }
@@ -536,50 +536,51 @@ function breaksRule(withdraw, balance, amount) {
 
 // ---------- Level 1: example tests ----------
 function runExamples(withdraw, picks) {
-  // picks = [[balance, amount], ...]
-  return picks.map(([balance, amount]) => ({
-    balance, amount,
-    fail: breaksRule(withdraw, balance, amount),
-  }));
+  // picks = the [balance, amount] pairs you chose
+  return picks.map(([balance, amount]) =>
+    ({ balance, amount, fail: breaksRule(withdraw, balance, amount) }));
 }
 
 // ---------- Level 2: property test (random inputs) ----------
 function runRandom(withdraw, runs, favorEdges) {
-  const pick = () => Math.floor(Math.random() * 1e6);
-  const out = [];
+  const randomValue = () => Math.floor(Math.random() * 1_000_000);
+  const results = [];
   for (let run = 0; run < runs; run++) {
-    const balance = pick();
-    const edge = favorEdges && Math.random() < 0.3;
-    const amount = edge ? balance : pick();
-    out.push({ balance, amount,
+    const balance = randomValue();
+    // "Favor edge values": 3 times in 10, use amount == balance
+    const useEdge = favorEdges && Math.random() < 0.3;
+    const amount = useEdge ? balance : randomValue();
+    results.push({ balance, amount,
       fail: breaksRule(withdraw, balance, amount) });
   }
-  return out;
+  return results;
 }
 
 // ---------- Level 3: bounded check (every pair below the bound) ----------
 function runBounded(withdraw, bound) {
-  const out = [];
+  const results = [];
+  // Try every balance and every amount from 0 up to the bound
   for (let balance = 0; balance < bound; balance++)
     for (let amount = 0; amount < bound; amount++)
-      out.push({ balance, amount,
+      results.push({ balance, amount,
         fail: breaksRule(withdraw, balance, amount) });
-  return out;
+  return results;
 }
 
 // ---------- Level 4: proof by cases (toy) ----------
 // One representative per case covers every integer pair, because the code
 // only branches on how amount compares to balance.
 function proveByCases(withdraw) {
+  // sample = one [balance, amount] pair standing in for the whole case
   const cases = [
     { name: "amount < balance", sample: [1, 0] },
     { name: "amount = balance", sample: [0, 0] },
     { name: "amount > balance", sample: [0, 1] },
   ];
-  return cases.map((testCase) => ({
-    ...testCase,
-    fail: breaksRule(withdraw, ...testCase.sample),
-  }));
+  return cases.map((testCase) => {
+    const [balance, amount] = testCase.sample;
+    return { ...testCase, fail: breaksRule(withdraw, balance, amount) };
+  });
 }
 
 // ---------- Level 5: design model (refund flow with retries) ----------
@@ -692,17 +693,21 @@ function showWithdrawCode(isFixed) {
     (html) => markDifferingOperator(html, isFixed));
 }
 showWithdrawCode(false);
-// rule.js starts folded: one line, like a collapsed region in VS Code. Click to expand.
-const FOLD_SIGNATURE = '<span class="tok-k">function</span> <span class="tok-f">breaksRule</span>(withdraw, balance, amount) <span class="fold-dots">{ … }</span>';
-showCode("src-rule",
-  [isAllowed, expectedBalance, tryWithdraw, didWithdrawCorrectly, breaksRule].map(fn).join("\n\n"),
-  "rule.js",
-  (html) => `<details class="fold"><summary><span class="fold-closed">${FOLD_SIGNATURE} <span class="fold-hint">(click to expand)</span></span><span class="fold-open"><span class="fold-hint">rule helpers (click to collapse)</span></span></summary>${html}</details>`);
-showCode("src1", fn(runExamples), "level1_examples.js");
-showCode("src2", fn(runRandom), "level2_random.js");
-showCode("src3", fn(runBounded), "level3_bounded.js");
-showCode("src4", fn(proveByCases), "level4_proof.js");
-showCode("src5", fn(step) + "\n\n" + fn(invariant), "level5_design.js");
+// Lesson code panels start folded: one line, like a collapsed region in VS Code. Click to expand.
+// mainFn names the fold line; functions are all the code shown when expanded.
+function showFolded(id, functions, fileName, mainFn = functions[functions.length - 1]) {
+  const source = fn(mainFn);
+  const signature = highlight(source.slice(0, source.indexOf(")") + 1))
+    .replace(/<\/?span class="line">/g, "");
+  showCode(id, functions.map(fn).join("\n\n"), fileName, (html) =>
+    `<details class="fold"><summary><span class="fold-closed">${signature} <span class="fold-dots">{ … }</span> <span class="fold-hint">(click to expand)</span></span><span class="fold-open"><span class="fold-hint">${fileName} (click to collapse)</span></span></summary>${html}</details>`);
+}
+showFolded("src-rule", [isAllowed, expectedBalance, tryWithdraw, didWithdrawCorrectly, breaksRule], "rule.js");
+showFolded("src1", [runExamples], "level1-examples.js");
+showFolded("src2", [runRandom], "level2-random.js");
+showFolded("src3", [runBounded], "level3-bounded.js");
+showFolded("src4", [proveByCases], "level4-proof.js");
+showFolded("src5", [step, invariant], "level5-design.js", step);
 
 const grids = {};
 function makeGrid(id) {
