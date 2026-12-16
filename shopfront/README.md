@@ -7,7 +7,7 @@ app/<feature>/service.py   tests/<feature>/   specs/<feature>/*.qnt   scripts/
 features: refunds (real), cart, accounts, catalogue, checkout, payments, fulfilment, returns
 ```
 
-Tests (5 pass): `uv run --with pytest pytest -q`. Trace explorer: `python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --budget 10` (add `--count-only` for counts).
+Tests (5 pass): `uv run --with pytest pytest -q`. Trace explorer: `python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --budget 10` (`--orders` = orders at once, `--sends` = max requests per order (2 = one retry), `--budget` = seconds of walking, `--bug` = no idempotency key, `--count-only` = counts only, no walking; `--help` explains each).
 Quint: `cd specs/refunds && quint verify refund_n.qnt --backend=tlc --invariant=noOverRefund`. Demo steps: `app/refunds/README.md`.
 
 State graph: `./scripts/draw_state_graph.sh specs/refunds/refund.qnt` writes `out/<spec>/states.png` (gitignored).

@@ -119,24 +119,67 @@ def walk_traces(
     )
 
 
+def describe_run(args: argparse.Namespace) -> str:
+    """One line that restates the settings in words."""
+    orders = f"{args.orders} order{'s' if args.orders != 1 else ''} at once"
+    retries = args.sends - 1
+    retry_text = (
+        "no retry" if retries == 0 else f"{retries} retr{'y' if retries == 1 else 'ies'}"
+    )
+    what = (
+        "counting only, walking nothing"
+        if args.count_only
+        else f"walking traces for {args.budget:g} s"
+    )
+    key = "; no idempotency key" if args.bug else ""
+    return f"{orders}, each may send up to {args.sends} request{'s' if args.sends != 1 else ''} ({retry_text}){key}; {what}"
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--orders", type=int, default=3)
-    parser.add_argument(
-        "--sends", type=int, default=3, help="max requests one order may send"
+    parser = argparse.ArgumentParser(
+        description=(
+            "Count the states and traces of the refund flow for several orders refunding at the same time, "
+            "then walk the traces one by one through the real handler for a limited time."
+        ),
+        epilog=(
+            "examples:\n"
+            "  %(prog)s --orders 4 --sends 2 --budget 10   walk 4 orders with one retry each for 10 s\n"
+            "  %(prog)s --orders 3 --sends 2 --bug         find the double refund and print its steps"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
-        "--budget", type=float, default=10, help="seconds to spend walking traces"
+        "--orders",
+        type=int,
+        default=3,
+        help="orders refunding at the same time (each one is an independent refund flow) (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--sends",
+        type=int,
+        default=3,
+        help="max provider requests per order: 1 = no retry, 2 = one retry, 4 = three retries (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--budget",
+        type=float,
+        default=10,
+        help="seconds to spend walking traces one by one; then the script stops and prints how long the rest would take (default: %(default)s)",
     )
     parser.add_argument(
         "--bug",
         action="store_true",
-        help="no idempotency key: every landed request credits",
+        help="run without the idempotency key; stop at the first double refund and print the steps",
     )
-    parser.add_argument("--count-only", action="store_true")
+    parser.add_argument(
+        "--count-only",
+        action="store_true",
+        help="only count states and traces with arithmetic, walk nothing",
+    )
     args = parser.parse_args()
     idempotency_key = not args.bug
 
+    print(describe_run(args))
     states, total = count_states_and_traces(args.orders, args.sends, idempotency_key)
     print(f"orders={args.orders} sends<={args.sends} idempotency_key={idempotency_key}")
     print(f"  distinct states : {states:>22,}")

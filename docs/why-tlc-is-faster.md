@@ -41,6 +41,64 @@ Orders are independent. Joint state = (state of order 1, state of order 2).
 - States grow like k^N (k = states per order): 7, 49, 343, 2,401. With up to 4 sends k = 16, so 16^4 = 65,536.
 - Traces grow like a factorial: every extra order adds a whole new set of steps to shuffle in. 3, 124, 48,192, 79,316,664 (2 sends). 4 orders with up to 4 sends: about 1.25 x 10^17.
 
+## Worked count: where 3 and 79,316,664 come from
+
+One order has 3 complete flows (a flow is one full history of that order, from the start to the end):
+
+| Flow | Steps | Length |
+|---|---|---|
+| cancel | cancel | 1 |
+| click, provider lands | click, land | 2 |
+| click, retry, provider lands twice | click, retry, land, land | 4 |
+
+So 1 order has 3 traces. The last flow is the double-refund flow.
+
+With n orders, each order picks one of the 3 flows. That gives 3^n flow choices. For one choice, the steps of different orders can be mixed in any sequence, as long as each order keeps its own steps in order. If the orders have s1, s2, ..., sn steps, the number of mixes is:
+
+- In words: total steps factorial, divided by the factorial of each order's steps.
+- In symbols: (s1 + s2 + ... + sn)! / (s1! x s2! x ... x sn!)
+
+The trace count is the sum of that number over all 3^n flow choices.
+
+Two orders, all 9 flow pairs. Pairs that differ only in which order has which flow give the same number, so they are grouped:
+
+| Flow pair (steps) | Pairs | Total steps | Interleavings per pair | Subtotal |
+|---|---|---|---|---|
+| (1, 1) | 1 | 2 | 2!/(1! 1!) = 2 | 2 |
+| (1, 2) and (2, 1) | 2 | 3 | 3!/(1! 2!) = 3 | 6 |
+| (1, 4) and (4, 1) | 2 | 5 | 5!/(1! 4!) = 5 | 10 |
+| (2, 2) | 1 | 4 | 4!/(2! 2!) = 6 | 6 |
+| (2, 4) and (4, 2) | 2 | 6 | 6!/(2! 4!) = 15 | 30 |
+| (4, 4) | 1 | 8 | 8!/(4! 4!) = 70 | 70 |
+| **Total** | **9** | | | **124** |
+
+The same sum for more orders:
+
+| Orders | Flow choices | Traces |
+|---|---|---|
+| 1 | 3 | 3 |
+| 2 | 9 | 124 |
+| 3 | 27 | 48,192 |
+| 4 | 81 | 79,316,664 |
+
+Reproduce it with the standard library only:
+
+```python
+from itertools import product
+from math import factorial as f, prod
+flows = (1, 2, 4)  # steps: cancel; click + land; click + retry + land + land
+def traces(n):
+    return sum(f(sum(c)) // prod(map(f, c)) for c in product(flows, repeat=n))
+print(traces(4))  # 79316664
+```
+
+`python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --count-only` prints the same number, counted from the real handler's steps.
+
+Not counted:
+
+- The `finished` step in `refund.qnt`. It only lets a completed flow stay completed, so the model checker does not report a deadlock. It is not a move of the refund flow.
+- Partial refunds. The model refunds the full amount or nothing.
+
 ## Why TLC is fast
 TLC (an explicit-state model checker) does breadth-first search with a set of seen states (a hash of each state):
 1. Take a state off the queue. Check the rule (`refunded <= paid`).

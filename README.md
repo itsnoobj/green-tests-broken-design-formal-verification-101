@@ -52,6 +52,14 @@ python3 scripts/explore_refund_traces.py --orders 4 --sends 2 --budget 10
 python3 scripts/explore_refund_traces.py --orders 3 --sends 2 --bug     # stops at the 4-step double refund
 ```
 
+Flags (`--help` lists them):
+
+- `--orders N`: orders refunding at the same time, each an independent refund flow.
+- `--sends N`: max provider requests per order. 1 = no retry, 2 = one retry, 4 = three retries.
+- `--budget S`: seconds to walk traces one by one. Then the script stops and prints how long the rest would take.
+- `--bug`: run without the idempotency key. Stops at the first double refund and prints the steps.
+- `--count-only`: only count states and traces with arithmetic, walk nothing.
+
 Quint, from `shopfront/specs/refunds/`:
 
 ```
