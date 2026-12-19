@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7cc4f0"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a4f63"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7b72"/></marker></defs>
+<rect width="1600" height="900" rx="18" fill="#05050f"/>
+<text x="60" y="78" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="bold"><tspan fill="#8fe0b8">Tests check paths.</tspan><tspan dx="20" fill="#f0c97a">Formal verification checks every state.</tspan></text>
+<line x1="800" y1="120" x2="800" y2="800" stroke="#20243a" stroke-width="2"/>
+<text x="40" y="150" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="26" fill="#d8dcea" font-weight="bold" text-anchor="start" >Unit tests: chosen paths</text>
+<text x="40" y="180" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="16" fill="#8a90a6" font-weight="normal" text-anchor="start" >each test runs one path someone thought of</text>
+<text x="670" y="150" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#8a90a6" font-weight="normal" text-anchor="end" >(illustrative)</text>
+<line x1="104.0" y1="440.0" x2="153.0" y2="440.0" stroke="#7cc4f0" stroke-width="3.5" marker-end="url(#b)"/>
+<line x1="206.0" y1="440.0" x2="255.0" y2="440.0" stroke="#7cc4f0" stroke-width="3.5" marker-end="url(#b)"/>
+<line x1="308.0" y1="440.0" x2="357.0" y2="440.0" stroke="#7cc4f0" stroke-width="3.5" marker-end="url(#b)"/>
+<line x1="410.0" y1="440.0" x2="459.0" y2="440.0" stroke="#4a4f63" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<line x1="512.0" y1="440.0" x2="561.0" y2="440.0" stroke="#4a4f63" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<line x1="614.0" y1="440.0" x2="663.0" y2="440.0" stroke="#4a4f63" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<line x1="96.3" y1="422.4" x2="162.3" y2="351.3" stroke="#7cc4f0" stroke-width="3.5" marker-end="url(#b)"/>
+<line x1="182.0" y1="416.0" x2="182.0" y2="359.0" stroke="#7cc4f0" stroke-width="3.5" marker-end="url(#b)"/>
+<line x1="402.3" y1="422.4" x2="468.3" y2="351.3" stroke="#7cc4f0" stroke-width="3.5" marker-end="url(#b)"/>
+<circle cx="80" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="80" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="80" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Idle</text>
+<text x="80" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="182" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="182" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="182" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Returning</text>
+<text x="182" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="182" cy="330" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="182" y="338" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="182" y="274" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Cancelled</text>
+<text x="182" y="290" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="284" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="284" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="284" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Returned</text>
+<text x="284" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="386" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="386" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="386" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="386" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<text x="386" y="514" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >1 in flight</text>
+<circle cx="488" cy="440" r="22" fill="#05050f" stroke="#4a4f63" stroke-width="2.5" stroke-dasharray="4 4"/>
+<text x="488" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="488" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >credited 0</text>
+<text x="488" y="514" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >2 in flight</text>
+<circle cx="488" cy="330" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="488" y="338" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="488" y="274" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="488" y="290" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 100</text>
+<text x="488" y="306" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >done</text>
+<circle cx="590" cy="440" r="22" fill="#05050f" stroke="#4a4f63" stroke-width="2.5" stroke-dasharray="4 4"/>
+<text x="590" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="590" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >credited 100</text>
+<text x="590" y="514" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >1 in flight</text>
+<circle cx="692" cy="440" r="22" fill="#05050f" stroke="#4a4f63" stroke-width="2.5" stroke-dasharray="4 4"/>
+<text x="692" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="692" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#8a90a6" font-weight="normal" text-anchor="middle" >credited 200</text>
+<text x="590.0" y="380" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="15" fill="#8a90a6" font-weight="normal" text-anchor="start" font-style="italic">no test goes here</text>
+<text x="40" y="715" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="17" fill="#d8dcea" font-weight="normal" text-anchor="start" >Runs a few paths. Each one starts blank.</text>
+<text x="40" y="742" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="17" fill="#d8dcea" font-weight="normal" text-anchor="start" >6 of 9 states seen. The retry path is never run</text>
+<text x="40" y="769" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="17" fill="#d8dcea" font-weight="normal" text-anchor="start" >with both requests landing, so the bug stays hidden.</text>
+<text x="840" y="150" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="26" fill="#d8dcea" font-weight="bold" text-anchor="start" >Formal verification: every state</text>
+<text x="840" y="180" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="16" fill="#8a90a6" font-weight="normal" text-anchor="start" >model checker explores all states, checks the rule in each</text>
+<line x1="896.3" y1="422.4" x2="962.3" y2="351.3" stroke="#7cc4f0" stroke-width="3" marker-end="url(#b)"/>
+<line x1="982.0" y1="416.0" x2="982.0" y2="359.0" stroke="#7cc4f0" stroke-width="3" marker-end="url(#b)"/>
+<line x1="1202.3" y1="422.4" x2="1268.3" y2="351.3" stroke="#7cc4f0" stroke-width="3" marker-end="url(#b)"/>
+<line x1="904.0" y1="440.0" x2="953.0" y2="440.0" stroke="#ff7b72" stroke-width="4.5" marker-end="url(#r)"/>
+<line x1="1006.0" y1="440.0" x2="1055.0" y2="440.0" stroke="#ff7b72" stroke-width="4.5" marker-end="url(#r)"/>
+<line x1="1108.0" y1="440.0" x2="1157.0" y2="440.0" stroke="#ff7b72" stroke-width="4.5" marker-end="url(#r)"/>
+<line x1="1210.0" y1="440.0" x2="1259.0" y2="440.0" stroke="#ff7b72" stroke-width="4.5" marker-end="url(#r)"/>
+<line x1="1312.0" y1="440.0" x2="1361.0" y2="440.0" stroke="#ff7b72" stroke-width="4.5" marker-end="url(#r)"/>
+<line x1="1414.0" y1="440.0" x2="1463.0" y2="440.0" stroke="#ff7b72" stroke-width="4.5" marker-end="url(#r)"/>
+<circle cx="880" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="880" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="880" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Idle</text>
+<text x="880" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="982" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="982" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="982" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Returning</text>
+<text x="982" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="982" cy="330" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="982" y="338" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="982" y="274" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Cancelled</text>
+<text x="982" y="290" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="1084" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="1084" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="1084" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Returned</text>
+<text x="1084" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<circle cx="1186" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="1186" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="1186" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="1186" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<text x="1186" y="514" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >1 in flight</text>
+<circle cx="1288" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="1288" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="1288" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="1288" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 0</text>
+<text x="1288" y="514" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >2 in flight</text>
+<circle cx="1288" cy="330" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="1288" y="338" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="1288" y="274" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="1288" y="290" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 100</text>
+<text x="1288" y="306" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >done</text>
+<circle cx="1390" cy="440" r="22" fill="#12304a" stroke="#7cc4f0" stroke-width="2.5"/>
+<text x="1390" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#7cc4f0" font-weight="bold" text-anchor="middle" >✓</text>
+<text x="1390" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="1390" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >credited 100</text>
+<text x="1390" y="514" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#d8dcea" font-weight="normal" text-anchor="middle" >1 in flight</text>
+<circle cx="1492" cy="440" r="22" fill="#4a1218" stroke="#ff7b72" stroke-width="2.5"/>
+<text x="1492" y="448" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="24" fill="#ff7b72" font-weight="bold" text-anchor="middle" >✗</text>
+<text x="1492" y="482" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#ff7b72" font-weight="normal" text-anchor="middle" >Refunding</text>
+<text x="1492" y="498" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#ff7b72" font-weight="bold" text-anchor="middle" >credited 200</text>
+<circle cx="931.0" cy="414.0" r="11" fill="#ff7b72"/>
+<text x="931.0" y="419.0" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#05050f" font-weight="bold" text-anchor="middle" >1</text>
+<circle cx="1033.0" cy="414.0" r="11" fill="#ff7b72"/>
+<text x="1033.0" y="419.0" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#05050f" font-weight="bold" text-anchor="middle" >2</text>
+<circle cx="1135.0" cy="414.0" r="11" fill="#ff7b72"/>
+<text x="1135.0" y="419.0" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#05050f" font-weight="bold" text-anchor="middle" >3</text>
+<circle cx="1237.0" cy="414.0" r="11" fill="#ff7b72"/>
+<text x="1237.0" y="419.0" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#05050f" font-weight="bold" text-anchor="middle" >4</text>
+<circle cx="1339.0" cy="414.0" r="11" fill="#ff7b72"/>
+<text x="1339.0" y="419.0" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#05050f" font-weight="bold" text-anchor="middle" >5</text>
+<circle cx="1441.0" cy="414.0" r="11" fill="#ff7b72"/>
+<text x="1441.0" y="419.0" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#05050f" font-weight="bold" text-anchor="middle" >6</text>
+<text x="1492" y="392" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="16" fill="#ff7b72" font-weight="bold" text-anchor="middle" >double refund</text>
+<text x="840" y="590" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="15" fill="#8a90a6" font-weight="normal" text-anchor="start" >The trace it hands back:</text>
+<text x="840" y="612" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#ff7b72" font-weight="normal" text-anchor="start" >1 request_return · 2 receive_return · 3 issue_refund</text>
+<text x="840" y="632" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="14" fill="#ff7b72" font-weight="normal" text-anchor="start" >4 client_times_out · 5 provider credits · 6 provider credits again</text>
+<text x="840" y="715" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="17" fill="#d8dcea" font-weight="normal" text-anchor="start" >Remembers every state it has seen.</text>
+<text x="840" y="742" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="17" fill="#d8dcea" font-weight="normal" text-anchor="start" >All 9 of 9 states checked against the rule.</text>
+<text x="840" y="769" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="17" fill="#d8dcea" font-weight="normal" text-anchor="start" >The one that breaks it comes with its exact trace.</text>
+<text x="800" y="850" font-family="Menlo, 'DejaVu Sans Mono', monospace" font-size="20" fill="#d8dcea" font-weight="bold" text-anchor="middle" >Tests sample the map. A model checker covers it, and shows the route to the bug.</text>
+</svg>

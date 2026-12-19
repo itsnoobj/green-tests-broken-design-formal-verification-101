@@ -1,8 +1,12 @@
 # Green tests, broken design: formal verification 101 with Quint
 
-![Traces explode as orders are added: 2 orders 6 traces, 3 orders 90, 4 orders 2,520, 5 orders 113,400](docs/diagrams/traces-explode.png)
+![Tests check chosen paths; formal verification checks every state and returns the failing trace](docs/diagrams/tests-vs-formal-verification.png)
 
-**Tests walk traces. A model checker walks states.** Take orders that each need 2 steps, with steps of different orders mixing freely. A test follows one trace, one order of steps. The number of traces grows with every order added. The number of distinct states stays small, so a checker that remembers the states it has seen can visit all of them.
+**Tests walk paths someone thought of. A model checker walks every state, checks the rule in each, and hands back the trace that breaks it.** The refund flow above passes its tests and still credits twice.
+
+Why paths are the wrong thing to count: with orders that each need 2 steps and steps of different orders mixing freely, the number of traces explodes while the number of distinct states stays small.
+
+![Traces explode as orders are added: 2 orders 6 traces, 3 orders 90, 4 orders 2,520, 5 orders 113,400](docs/diagrams/traces-explode.png)
 
 | Orders | Traces (what tests would have to cover) | States (what the checker visits) |
 |---|---|---|
